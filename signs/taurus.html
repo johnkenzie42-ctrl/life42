@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Taurus — Aletheia Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf8f4;
+      --ink: #1a1814;
+      --gold: #c9a84c;
+      --gold-light: #e8d4a0;
+      --muted: #7a746a;
+      --soft: #f0ece4;
+      --border: #e2ddd6;
+      --q-dd: #9a5a4a;
+      --q-dc: #4a6a5a;
+      --q-lc: #5a7a52;
+      --q-ld: #8a7a1a;
+      --g-androgynous: #c9a84c;
+      --g-feminine: #8a5a6a;
+      --g-masculine: #5a6a8a;
+      /* this sign */
+      --sign-accent: #9a5a4a;
+      --sign-accent-soft: rgba(154,90,74,0.07);
+      --sign-gender: #8a5a6a;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 3rem;
+      background: rgba(250,248,244,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; letter-spacing: 0.14em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+    .nav-logo span { color: var(--gold); margin: 0 0.3rem; }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+    /* ── SIGN HERO ── */
+    .sign-hero {
+      padding: 9rem 2rem 5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .sign-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 40%, rgba(154,90,74,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .sign-breadcrumb {
+      font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 2.5rem;
+    }
+    .sign-breadcrumb a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .sign-breadcrumb a:hover { color: var(--sign-accent); }
+    .sign-breadcrumb span { color: var(--border); margin: 0 0.8rem; }
+
+    .sign-glyph-large { font-size: clamp(4rem, 12vw, 7rem); color: var(--sign-accent); line-height: 1; margin-bottom: 1rem; opacity: 0.85; }
+    .sign-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 300; color: var(--ink); letter-spacing: 0.06em; line-height: 1; margin-bottom: 1.2rem; }
+    .sign-tagline { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2.5vw, 1.3rem); font-style: italic; color: var(--muted); font-weight: 300; margin-bottom: 2rem; }
+    .sign-badges { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+    .badge { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.35rem 0.9rem; border-radius: 2px; }
+    .badge-feminine { background: rgba(138,90,106,0.1); color: var(--sign-gender); border: 1px solid rgba(138,90,106,0.25); }
+    .badge-quadrant { background: rgba(154,90,74,0.1); color: var(--sign-accent); border: 1px solid rgba(154,90,74,0.25); }
+    .badge-beat { background: rgba(26,24,20,0.06); color: var(--muted); border: 1px solid var(--border); }
+    .badge-position { background: rgba(26,24,20,0.06); color: var(--muted); border: 1px solid var(--border); }
+
+    /* ── LAYOUT ── */
+    .sign-body { max-width: 1100px; margin: 0 auto; padding: 5rem 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+    @media (max-width: 760px) { .sign-body { grid-template-columns: 1fr; gap: 3rem; padding: 3rem 1.5rem; } }
+
+    /* ── MINI WHEEL ── */
+    .wheel-context { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+    .wheel-label { font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+    .wheel-context svg { width: 100%; max-width: 300px; }
+
+    /* ── ATTRIBUTES ── */
+    .attributes-block { display: flex; flex-direction: column; gap: 0; }
+    .attr-row { display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+    .attr-row:first-child { border-top: 1px solid var(--border); }
+    .attr-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+    .attr-value { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 400; color: var(--ink); text-align: right; }
+    .attr-value.feminine { color: var(--sign-gender); }
+    .attr-value.terracotta { color: var(--sign-accent); }
+
+    /* ── DIVIDER ── */
+    .section-divider { max-width: 1100px; margin: 0 auto 0; padding: 0 2rem; }
+    .section-divider hr { border: none; border-top: 1px solid var(--border); }
+
+    /* ── PROSE ── */
+    .sign-prose { max-width: 700px; margin: 0 auto; padding: 5rem 2rem; }
+    .prose-eyebrow { font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--sign-accent); margin-bottom: 1rem; }
+    .prose-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 300; color: var(--ink); margin-bottom: 2.5rem; line-height: 1.2; }
+    .prose-block { margin-bottom: 2rem; }
+    .prose-block p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.18rem); font-weight: 300; line-height: 1.9; color: var(--ink); }
+    .prose-block p + p { margin-top: 1.2rem; }
+    .prose-callout { border-left: 2px solid var(--sign-accent); padding: 1.2rem 1.5rem; margin: 2.5rem 0; background: var(--sign-accent-soft); }
+    .prose-callout p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.2rem); font-style: italic; font-weight: 300; color: var(--ink); line-height: 1.8; }
+    .prose-sub-heading { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; margin-top: 2.5rem; }
+
+    /* ── SIGN NAVIGATION ── */
+    .sign-nav-strip { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto 1fr; max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    .sign-nav-item { padding: 2.5rem 0; display: flex; flex-direction: column; gap: 0.4rem; text-decoration: none; transition: opacity 0.2s; }
+    .sign-nav-item:hover { opacity: 0.7; }
+    .sign-nav-item.prev { align-items: flex-start; }
+    .sign-nav-item.next { align-items: flex-end; grid-column: 3; }
+    .sign-nav-item.center { align-items: center; grid-column: 2; justify-content: center; padding: 2.5rem 2rem; }
+    .nav-direction { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+    .nav-sign-glyph { font-size: 1.4rem; color: var(--muted); }
+    .nav-sign-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; color: var(--ink); }
+    .nav-back-zodiac { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-back-zodiac:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="../index.html">Aletheia <span>·</span> Project</a>
+    <ul class="nav-links">
+      <li><a href="../perspective.html">Perspective</a></li>
+      <li><a href="../zodiac.html" class="active">The Zodiac</a></li>
+      <li><a href="../observations.html">Observations</a></li>
+      <li><a href="../about.html">The Traveller</a></li>
+    </ul>
+  </nav>
+
+  <!-- SIGN HERO -->
+  <header class="sign-hero">
+    <p class="sign-breadcrumb">
+      <a href="../zodiac.html">The Zodiac</a>
+      <span>/</span>
+      Sign II of XII
+    </p>
+    <div class="sign-glyph-large">♉</div>
+    <h1 class="sign-name">Taurus</h1>
+    <p class="sign-tagline">The Middle of the Dark. The One Who Holds.</p>
+    <div class="sign-badges">
+      <span class="badge badge-feminine">Feminine</span>
+      <span class="badge badge-quadrant">Dark · Destructive</span>
+      <span class="badge badge-beat">Fast Beat</span>
+      <span class="badge badge-position">Middle</span>
+    </div>
+  </header>
+
+  <!-- WHEEL + ATTRIBUTES -->
+  <div class="sign-body">
+
+    <!-- MINI WHEEL -->
+    <div class="wheel-context">
+      <p class="wheel-label">Position in the wheel</p>
+
+      <svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- All 12 sectors, muted -->
+
+        <!-- DARK+DESTRUCTIVE: Aries, Taurus, Gemini -->
+        <!-- Aries sector (muted) -->
+        <path d="M 140 140 L 40 140 A 100 100 0 0 0 53.4 190 Z"
+              fill="rgba(154,90,74,0.1)" stroke="rgba(154,90,74,0.22)" stroke-width="0.5"/>
+        <!-- Gemini sector (muted) -->
+        <path d="M 140 140 L 90 226.6 A 100 100 0 0 0 140 240 Z"
+              fill="rgba(154,90,74,0.07)" stroke="rgba(154,90,74,0.18)" stroke-width="0.5"/>
+
+        <!-- DARK+CONSTRUCTIVE: Cancer, Leo, Virgo -->
+        <path d="M 140 140 L 140 240 A 100 100 0 0 0 190 226.6 Z"
+              fill="rgba(74,106,90,0.12)" stroke="rgba(74,106,90,0.24)" stroke-width="0.5"/>
+        <path d="M 140 140 L 190 226.6 A 100 100 0 0 0 226.6 190 Z"
+              fill="rgba(74,106,90,0.09)" stroke="rgba(74,106,90,0.2)" stroke-width="0.5"/>
+        <path d="M 140 140 L 226.6 190 A 100 100 0 0 0 240 140 Z"
+              fill="rgba(74,106,90,0.07)" stroke="rgba(74,106,90,0.16)" stroke-width="0.5"/>
+
+        <!-- LIGHT+CONSTRUCTIVE: Libra, Scorpio, Sagittarius -->
+        <path d="M 140 140 L 240 140 A 100 100 0 0 0 226.6 90 Z"
+              fill="rgba(90,122,82,0.12)" stroke="rgba(90,122,82,0.24)" stroke-width="0.5"/>
+        <path d="M 140 140 L 226.6 90 A 100 100 0 0 0 190 53.4 Z"
+              fill="rgba(90,122,82,0.09)" stroke="rgba(90,122,82,0.2)" stroke-width="0.5"/>
+        <path d="M 140 140 L 190 53.4 A 100 100 0 0 0 140 40 Z"
+              fill="rgba(90,122,82,0.07)" stroke="rgba(90,122,82,0.16)" stroke-width="0.5"/>
+
+        <!-- LIGHT+DESTRUCTIVE: Capricorn, Aquarius, Pisces -->
+        <path d="M 140 140 L 140 40 A 100 100 0 0 0 90 53.4 Z"
+              fill="rgba(138,122,26,0.12)" stroke="rgba(138,122,26,0.24)" stroke-width="0.5"/>
+        <path d="M 140 140 L 90 53.4 A 100 100 0 0 0 53.4 90 Z"
+              fill="rgba(138,122,26,0.09)" stroke="rgba(138,122,26,0.2)" stroke-width="0.5"/>
+        <path d="M 140 140 L 53.4 90 A 100 100 0 0 0 40 140 Z"
+              fill="rgba(138,122,26,0.07)" stroke="rgba(138,122,26,0.16)" stroke-width="0.5"/>
+
+        <!-- TAURUS sector — highlighted -->
+        <path d="M 140 140 L 53.4 190 A 100 100 0 0 0 90 226.6 Z"
+              fill="rgba(154,90,74,0.28)" stroke="#9a5a4a" stroke-width="1.5"/>
+
+        <!-- Circle outline -->
+        <circle cx="140" cy="140" r="100" fill="none" stroke="#9a5a4a" stroke-width="1" opacity="0.35"/>
+
+        <!-- Diameter lines (faint) -->
+        <line x1="40" y1="140" x2="240" y2="140" stroke="rgba(26,24,20,0.14)" stroke-width="0.8" stroke-dasharray="3,4"/>
+        <line x1="140" y1="40" x2="140" y2="240" stroke="rgba(26,24,20,0.14)" stroke-width="0.8" stroke-dasharray="3,4"/>
+
+        <!-- Start/end point marker -->
+        <circle cx="40" cy="140" r="3" fill="rgba(154,90,74,0.6)"/>
+
+        <!-- Spoke lines -->
+        <line x1="140" y1="140" x2="53.4" y2="190" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="90" y2="226.6" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="140" y2="240" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="190" y2="226.6" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="226.6" y2="190" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="226.6" y2="90" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="190" y2="53.4" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="140" y2="40" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="90" y2="53.4" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="53.4" y2="90" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+
+        <!-- Inner ring -->
+        <circle cx="140" cy="140" r="76" fill="none" stroke="rgba(26,24,20,0.07)" stroke-width="0.6"/>
+
+        <!-- Taurus label — midpoint of arc is 225° from 12 (halfway between 240° and 210°) -->
+        <!-- r=58: x=140+58*sin(225°)=140-41=99, y=140-58*cos(225°)=140+41=181 -->
+        <text x="99" y="184"
+              font-family="'Cormorant Garamond', serif" font-size="9" font-weight="600"
+              fill="#9a5a4a" text-anchor="middle">Taurus</text>
+
+        <!-- Taurus glyph outside ring — r=88, 225°: x=140-62.2=77.8, y=140+62.2=202.2 -->
+        <text x="62" y="210"
+              font-family="serif" font-size="11" fill="#9a5a4a" text-anchor="middle" opacity="0.9">♉</text>
+
+        <!-- Other sign glyphs (faint) -->
+        <!-- Aries: 255° — x≈22, y≈153 -->
+        <text x="22" y="153" font-family="serif" font-size="9" fill="rgba(154,90,74,0.4)" text-anchor="middle">♈</text>
+        <!-- Gemini: 195° — x≈113, y≈225 -->
+        <text x="113" y="228" font-family="serif" font-size="9" fill="rgba(154,90,74,0.35)" text-anchor="middle">♊</text>
+        <!-- Cancer: 165° — x≈164, y≈251 -->
+        <text x="164" y="251" font-family="serif" font-size="9" fill="rgba(74,106,90,0.4)" text-anchor="middle">♋</text>
+        <text x="205" y="228" font-family="serif" font-size="9" fill="rgba(74,106,90,0.32)" text-anchor="middle">♌</text>
+        <text x="228" y="195" font-family="serif" font-size="9" fill="rgba(74,106,90,0.28)" text-anchor="middle">♍</text>
+        <text x="250" y="148" font-family="serif" font-size="9" fill="rgba(90,122,82,0.4)" text-anchor="middle">♎</text>
+        <text x="227" y="100" font-family="serif" font-size="9" fill="rgba(90,122,82,0.32)" text-anchor="middle">♏</text>
+        <text x="196" y="67"  font-family="serif" font-size="9" fill="rgba(90,122,82,0.28)" text-anchor="middle">♐</text>
+        <text x="148" y="26"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.4)" text-anchor="middle">♑</text>
+        <text x="88"  y="47"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.32)" text-anchor="middle">♒</text>
+        <text x="46"  y="95"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.4)" text-anchor="middle">♓</text>
+
+        <!-- Centre dot -->
+        <circle cx="140" cy="140" r="2.5" fill="rgba(26,24,20,0.22)"/>
+        <text x="140" y="158" font-family="'Inter', sans-serif" font-size="6.5" fill="rgba(26,24,20,0.28)" text-anchor="middle" letter-spacing="0.1em">anticlockwise</text>
+      </svg>
+
+      <p class="wheel-label" style="color: var(--sign-accent); opacity: 0.8;">II of XII · the middle of the dark</p>
+    </div>
+
+    <!-- ATTRIBUTES -->
+    <div class="attributes-block">
+      <div class="attr-row">
+        <span class="attr-label">Sign</span>
+        <span class="attr-value">II — Taurus ♉</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Gender</span>
+        <span class="attr-value feminine">Feminine</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Quadrant</span>
+        <span class="attr-value terracotta">Dark · Destructive</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Position within quadrant</span>
+        <span class="attr-value">Middle</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Beat</span>
+        <span class="attr-value">Fast — builds</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Polarity</span>
+        <span class="attr-value">The sustained hold</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Follows</span>
+        <span class="attr-value">Aries (beginning · androgynous)</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Precedes</span>
+        <span class="attr-value">Gemini (end · masculine)</span>
+      </div>
+    </div>
+
+  </div><!-- end .sign-body -->
+
+  <div class="section-divider"><hr/></div>
+
+  <!-- PROSE -->
+  <section class="sign-prose">
+    <p class="prose-eyebrow">The Traveller's Observation</p>
+    <h2 class="prose-heading">The middle is not a lesser place — it is the hardest place to be</h2>
+
+    <div class="prose-block">
+      <p>Aries broke the ground. Taurus is standing in it. Not moving through it, not finishing it — standing fully in the middle of what the breaking opened up. This is the nature of the middle position: it does not have the clean first act of beginning, or the resolution of ending. It has the full, unresolved weight of the thing itself.</p>
+      <p>Taurus is the second sign in the dark+destructive quadrant. The clearing is not fresh anymore. It is underway. The old thing is thoroughly undone, but the new thing has not yet taken shape. Taurus lives in that gap, and — unlike most — does not find it unbearable.</p>
+    </div>
+
+    <div class="prose-callout">
+      <p>Taurus does not avoid the weight. It becomes the weight. That is not the same thing as being crushed by it.</p>
+    </div>
+
+    <p class="prose-sub-heading">The feminine middle</p>
+    <div class="prose-block">
+      <p>Taurus is feminine — it receives, holds, and sustains rather than drives. Combined with the middle position, this creates something specific: Taurus inhabits experience completely. It does not skim across the surface of a thing. Whatever it is in, it is in fully. The feeling lands, and Taurus lets it land. The situation is present, and Taurus is present to it.</p>
+      <p>This is not passivity. Receiving fully requires more stillness than most people can maintain. The feminine holds what the masculine moves through. In the dark and the destructive, holding means staying in the difficulty without leaving it prematurely.</p>
+    </div>
+
+    <p class="prose-sub-heading">The fast beat</p>
+    <div class="prose-block">
+      <p>Like all signs in the dark half, Taurus has its own rising arc — its own tooth in the sawtooth. It enters fresh, starts low, and builds through its own arc toward its peak. The accumulation is patient and steady. This is not the sudden first charge of Aries. Taurus gathers force more slowly, more thoroughly. By the time it reaches its peak, the ground has been fully worked.</p>
+    </div>
+
+    <p class="prose-sub-heading">What this looks like in a person</p>
+    <div class="prose-block">
+      <p>Taurus people endure. Not through gritted teeth, but because they are built for the middle of things. They can hold a situation without needing to fix it, without needing to escape it, without needing it to be over yet. They feel deeply and fully. The dark does not threaten them. The slow grind does not erode them the way it erodes other signs.</p>
+      <p>The frustration in a Taurus is usually the same: they are being asked to move on before the thing is finished. From the outside this looks like stubbornness. From the inside it is accuracy — they know you cannot skip the middle. The middle has to be inhabited. Rushing through it means leaving something unresolved, and Taurus will not do that.</p>
+      <p>They are also deeply sensory. The dark half is the inner world, and in Taurus that inner world is thick with feeling, texture, weight. They experience the physical world as information about what is actually happening, not just what appears to be happening.</p>
+    </div>
+
+    <p class="prose-sub-heading">The middle in the dark+destructive</p>
+    <div class="prose-block">
+      <p>Of the three signs in this quadrant, Taurus is the most fully inside the dark and the destructive. Aries initiated it — Taurus is immersed in it. Gemini will complete it. Taurus has neither the freshness of the first move nor the release of the final one. What it has is depth: the quality that comes from being entirely present to something that most people would prefer to move through quickly.</p>
+      <p>This is not a weakness. The wheel needs a sign that can hold the full weight of the clearing without flinching. Without Taurus, the destruction would be incomplete — the old thing would not be fully undone before the quadrant moved on. Taurus makes sure the work is done.</p>
+    </div>
+
+  </section>
+
+  <!-- SIGN NAVIGATION -->
+  <div class="sign-nav-strip">
+    <a class="sign-nav-item prev" href="aries.html">
+      <span class="nav-direction">← Previous</span>
+      <span class="nav-sign-glyph">♈</span>
+      <span class="nav-sign-name">Aries</span>
+    </a>
+    <a class="sign-nav-item center" href="../zodiac.html">
+      <span class="nav-back-zodiac">↑ All signs</span>
+    </a>
+    <a class="sign-nav-item next" href="gemini.html">
+      <span class="nav-direction">Next →</span>
+      <span class="nav-sign-glyph">♊</span>
+      <span class="nav-sign-name">Gemini</span>
+    </a>
+  </div>
+
+</body>
+</html>

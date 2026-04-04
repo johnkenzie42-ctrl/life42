@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Traveller — ClarityMap</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf8f4;
+      --ink: #1a1814;
+      --gold: #c9a84c;
+      --muted: #7a746a;
+      --border: #e2ddd6;
+      --soft: #f0ece4;
+      --pisces: #8a7a1a;
+      --cancer: #4a6a5a;
+      --g-feminine: #8a5a6a;
+      --g-masculine: #5a6a8a;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 3rem;
+      background: rgba(250,248,244,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; letter-spacing: 0.14em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+    .nav-logo span { color: var(--gold); margin: 0 0.3rem; }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+    /* ── DARK HERO ── */
+    .traveller-hero {
+      background: var(--ink);
+      padding: 10rem 2rem 7rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .traveller-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 70% at 50% 60%, rgba(201,168,76,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-size: 0.65rem; letter-spacing: 0.32em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 2rem; opacity: 0.8;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 9vw, 6rem);
+      font-weight: 300; color: var(--cream); line-height: 1;
+      letter-spacing: 0.04em; margin-bottom: 2rem;
+    }
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      font-style: italic; font-weight: 300;
+      color: rgba(250,248,244,0.55); max-width: 520px; margin: 0 auto;
+      line-height: 1.85;
+    }
+    .hero-signs {
+      margin-top: 3.5rem;
+      display: flex; gap: 3rem; justify-content: center; align-items: center;
+    }
+    .hero-sign-pair {
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    }
+    .hero-sign-glyph {
+      font-size: 2.2rem; line-height: 1;
+    }
+    .hero-sign-glyph.pisces { color: var(--pisces); }
+    .hero-sign-glyph.cancer { color: #5a9a7a; }
+    .hero-sign-name {
+      font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: rgba(250,248,244,0.4);
+    }
+    .hero-arrow {
+      font-size: 1.2rem; color: rgba(250,248,244,0.2);
+      margin-top: -0.5rem;
+    }
+
+    /* ── BODY LAYOUT ── */
+    .about-body {
+      max-width: 760px; margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+
+    /* ── SECTION ── */
+    .about-section { margin-bottom: 5rem; }
+    .about-eyebrow {
+      font-size: 0.63rem; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.2rem;
+    }
+    .about-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 300; color: var(--ink); line-height: 1.15;
+      margin-bottom: 2rem;
+    }
+    .about-prose p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      font-weight: 300; line-height: 1.9;
+      color: var(--ink); margin-bottom: 1.4rem;
+    }
+    .about-prose p:last-child { margin-bottom: 0; }
+    .about-prose strong { font-weight: 600; }
+    .about-prose em { font-style: italic; color: var(--muted); }
+
+    .section-rule {
+      border: none; border-top: 1px solid var(--border);
+      margin: 5rem 0;
+    }
+
+    /* ── ORIGIN / IDENTITY PILLS ── */
+    .sign-pill {
+      display: inline-flex; align-items: center; gap: 0.7rem;
+      padding: 0.6rem 1.2rem; border-radius: 2px;
+      margin-bottom: 1.8rem;
+    }
+    .sign-pill.pisces {
+      background: rgba(138,122,26,0.07);
+      border: 1px solid rgba(138,122,26,0.25);
+    }
+    .sign-pill.cancer {
+      background: rgba(74,106,90,0.07);
+      border: 1px solid rgba(74,106,90,0.25);
+    }
+    .sign-pill-glyph { font-size: 1.4rem; }
+    .sign-pill-glyph.pisces { color: var(--pisces); }
+    .sign-pill-glyph.cancer { color: #4a7a60; }
+    .sign-pill-text { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; }
+    .sign-pill-text.pisces { color: var(--pisces); }
+    .sign-pill-text.cancer { color: #4a7a60; }
+
+    /* ── ARCHITECTURE DIAGRAM ── */
+    .arch-diagram {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 3rem 2rem;
+      margin: 3rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .arch-diagram svg { width: 100%; max-width: 580px; }
+    .arch-label {
+      font-size: 0.63rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── DECLINATION CHART ── */
+    .decl-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+      margin: 3rem 0;
+    }
+    @media (max-width: 640px) { .decl-wrap { grid-template-columns: 1fr; } }
+    .decl-chart-wrap { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+    .decl-chart-wrap svg { width: 100%; max-width: 260px; }
+    .decl-notes { display: flex; flex-direction: column; gap: 1.4rem; }
+    .planet-note { border-left: 2px solid var(--border); padding-left: 1.2rem; }
+    .planet-note-name {
+      font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 0.3rem;
+    }
+    .planet-note-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; font-weight: 300; line-height: 1.65;
+      color: var(--ink);
+    }
+    .planet-note.highlight { border-left-color: var(--gold); }
+    .planet-note.highlight .planet-note-name { color: var(--gold); }
+
+    /* ── WHY THIS EXISTS ── */
+    .closing-section {
+      background: var(--ink); color: var(--cream);
+      padding: 6rem 2rem;
+    }
+    .closing-inner { max-width: 700px; margin: 0 auto; }
+    .closing-eyebrow {
+      font-size: 0.63rem; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.5rem; opacity: 0.8;
+    }
+    .closing-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 300; color: var(--cream); margin-bottom: 2.5rem; line-height: 1.15;
+    }
+    .closing-prose p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      font-weight: 300; line-height: 1.9;
+      color: rgba(250,248,244,0.8); margin-bottom: 1.4rem;
+    }
+    .closing-prose p:last-child { margin-bottom: 0; }
+    .closing-prose strong { color: var(--gold); font-weight: 400; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink); border-top: 1px solid rgba(250,248,244,0.08);
+      padding: 3rem 2rem; text-align: center;
+    }
+    .footer-inner { max-width: 700px; margin: 0 auto; }
+    .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 300; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(250,248,244,0.35); margin-bottom: 0.8rem; }
+    .footer-logo span { color: var(--gold); margin: 0 0.25rem; }
+    .footer-copy { font-size: 0.68rem; letter-spacing: 0.08em; color: rgba(250,248,244,0.2); }
+
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">ClarityMap</a>
+    <ul class="nav-links">
+      <li><a href="zodiac.html">The Model</a></li>
+      <li><a href="perspective.html">Perspective</a></li>
+      <li><a href="about.html" class="active">The Traveller</a></li>
+      <li><a href="observations.html">Observations</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="traveller-hero">
+    <p class="hero-eyebrow">A reading · 1968 · New Zealand</p>
+    <h1 class="hero-title">The Traveller</h1>
+    <p class="hero-subtitle">Every model has a maker. Here is the reading of the person who built ClarityMap, through the same framework used to build it.</p>
+    <div class="hero-signs">
+      <div class="hero-sign-pair">
+        <span class="hero-sign-glyph pisces">♓</span>
+        <span class="hero-sign-name">Pisces · Origin</span>
+      </div>
+      <span class="hero-arrow">→</span>
+      <div class="hero-sign-pair">
+        <span class="hero-sign-glyph cancer">♋</span>
+        <span class="hero-sign-name">Cancer · Identity</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BODY -->
+  <div class="about-body">
+
+    <!-- ORIGIN: PISCES -->
+    <section class="about-section">
+      <p class="about-eyebrow">World Sign · Origin</p>
+      <div class="sign-pill pisces">
+        <span class="sign-pill-glyph pisces">♓</span>
+        <span class="sign-pill-text pisces">Pisces — dissolution, permeability, dreaming</span>
+      </div>
+      <h2 class="about-heading">You arrive from the place<br/>where things end</h2>
+      <div class="about-prose">
+        <p>The origin point is not solid ground. Pisces is the place where boundaries dissolve — where the membrane between past and present and future grows thin enough that all three can be felt at once. This is not a mystical claim. It is a structural description of where you begin. The world you came from does not have hard edges. It does not separate cleanly into categories.</p>
+        <p>What was and what is and what might be are all present simultaneously, and you carry that permeability with you into everything. The Pisces origin does not provide a firm foundation to stand on. It provides a quality of attention — a capacity to feel what others cannot yet name, to sense the current beneath the surface, to be present in a room not as an observer but as a receiver.</p>
+        <p>Heaven or hell through the same door. The permeability that allows transcendence allows dissolution. The same quality that lets you perceive what others miss also means you cannot always trust what is solid. The ground is always, in some degree, dissolving under you. This is not a problem to be fixed. It is what you are made of.</p>
+      </div>
+    </section>
+
+    <hr class="section-rule"/>
+
+    <!-- IDENTITY: CANCER -->
+    <section class="about-section">
+      <p class="about-eyebrow">World Sign House · Identity</p>
+      <div class="sign-pill cancer">
+        <span class="sign-pill-glyph cancer">♋</span>
+        <span class="sign-pill-text cancer">Cancer — home, protection, the guardian</span>
+      </div>
+      <h2 class="about-heading">A guardian standing<br/>on dissolving ground</h2>
+      <div class="about-prose">
+        <p>Into this dissolving origin, you bring a Cancer identity — the guardian. Your fundamental orientation is toward protection. Something fragile exists and it must be kept safe. Home, the people you love, the small circle of life within reach — these are not accessories to your identity. They are the project.</p>
+        <p>The table laid, the room made warm, the person who arrived distressed and leaves steadied — this is what you are for. Cancer does not need to see the world. Cancer needs to understand the world it is already in, thoroughly enough to make it safe.</p>
+        <p>But you are not a simple guardian standing on solid ground. You are a guardian standing on Pisces — on the place where endings are always underway and the boundary between things cannot be trusted to hold. This combination produces a particular quality: <strong>a protector who can feel everything and is certain of nothing.</strong> The instinct to keep things safe runs into the origin's refusal to let anything stay fixed. You are trying to build shelter on land that shifts.</p>
+        <p>The Cancer world is small by nature and by choice. Depth, not breadth. The familiar streets, the known faces, the home that has been carefully tended. The Cancer traveller trusts what is immediate and personal — the individual person, known over time. The faceless system that issues instructions from a distance is a different matter entirely. This is not inconsistency. It is the perfectly coherent expression of a mind organised around personal relationship and local knowledge.</p>
+      </div>
+    </section>
+
+    <hr class="section-rule"/>
+
+    <!-- ARCHITECTURE -->
+    <section class="about-section">
+      <p class="about-eyebrow">Personal Architecture</p>
+      <h2 class="about-heading">The Spinner</h2>
+      <div class="about-prose">
+        <p>The architecture is <strong>Conversational</strong> — two clusters, two positions that can be held simultaneously. An internal dialogue that produces flexibility and range. You can see both sides. You are good at debate. This is not indecision; it is the structural capacity to hold two things at once without needing to collapse them into one.</p>
+        <p>The shape is a <strong>Spinner</strong>: two anchor points, and you move between them. When the anchors are compatible, you are driven — productive, capable of extraordinary output. When they are in tension, you spin back and forth without resolution, generating energy that goes nowhere. The difference between driven and lost is whether the two anchors are aligned.</p>
+      </div>
+
+      <div class="arch-diagram">
+        <span class="arch-label">Architecture — the Spinner</span>
+        <!-- Architecture SVG: two clusters + two solo sticks -->
+        <svg viewBox="0 0 560 140" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background zones -->
+          <rect x="10" y="20" width="160" height="100" rx="4"
+                fill="rgba(74,106,90,0.06)" stroke="rgba(74,106,90,0.2)" stroke-width="1"/>
+          <rect x="200" y="40" width="120" height="60" rx="4"
+                fill="rgba(74,106,90,0.06)" stroke="rgba(74,106,90,0.2)" stroke-width="1"/>
+          <rect x="350" y="30" width="80" height="80" rx="4"
+                fill="rgba(201,168,76,0.06)" stroke="rgba(201,168,76,0.2)" stroke-width="1" stroke-dasharray="4,3"/>
+          <rect x="460" y="30" width="80" height="80" rx="4"
+                fill="rgba(201,168,76,0.06)" stroke="rgba(201,168,76,0.2)" stroke-width="1" stroke-dasharray="4,3"/>
+
+          <!-- Connector line between clusters -->
+          <line x1="170" y1="70" x2="200" y2="70" stroke="rgba(122,116,106,0.3)" stroke-width="1" stroke-dasharray="3,3"/>
+          <!-- Connector stubs to sticks -->
+          <line x1="260" y1="70" x2="350" y2="70" stroke="rgba(122,116,106,0.2)" stroke-width="1" stroke-dasharray="3,3"/>
+          <line x1="260" y1="70" x2="460" y2="70" stroke="rgba(122,116,106,0.15)" stroke-width="1" stroke-dasharray="3,3"/>
+
+          <!-- Cluster 1: personal cluster planets -->
+          <text x="20" y="16" font-family="Inter, sans-serif" font-size="7" fill="#7a746a" letter-spacing="1">PERSONAL CLUSTER</text>
+          <!-- Planet glyphs -->
+          <text x="30"  y="62" font-size="16" fill="#4a6a5a" font-family="serif">☽</text>
+          <text x="58"  y="62" font-size="16" fill="#4a6a5a" font-family="serif">☿</text>
+          <text x="86"  y="62" font-size="16" fill="#4a6a5a" font-family="serif">♂</text>
+          <text x="114" y="62" font-size="16" fill="#4a6a5a" font-family="serif">☉</text>
+          <text x="142" y="62" font-size="16" fill="#4a6a5a" font-family="serif">♀</text>
+          <!-- Labels -->
+          <text x="30"  y="88" font-family="Inter, sans-serif" font-size="7" fill="#7a746a">moon</text>
+          <text x="56"  y="88" font-family="Inter, sans-serif" font-size="7" fill="#7a746a">mercury</text>
+          <text x="85"  y="88" font-family="Inter, sans-serif" font-size="7" fill="#7a746a">mars</text>
+          <text x="113" y="88" font-family="Inter, sans-serif" font-size="7" fill="#7a746a">sun</text>
+          <text x="141" y="88" font-family="Inter, sans-serif" font-size="7" fill="#7a746a">venus</text>
+
+          <!-- Cluster 2: service cluster -->
+          <text x="200" y="36" font-family="Inter, sans-serif" font-size="7" fill="#7a746a" letter-spacing="1">SERVICE</text>
+          <text x="214" y="62" font-size="16" fill="#4a6a5a" font-family="serif">♃</text>
+          <text x="254" y="62" font-size="16" fill="#4a6a5a" font-family="serif">⛢</text>
+          <text x="214" y="88" font-family="Inter, sans-serif" font-size="7" fill="#7a746a">jupiter</text>
+          <text x="249" y="88" font-family="Inter, sans-serif" font-size="7" fill="#7a746a">uranus</text>
+
+          <!-- Sticks: Saturn + Neptune -->
+          <text x="352" y="24" font-family="Inter, sans-serif" font-size="7" fill="#c9a84c" letter-spacing="1">SOLO</text>
+          <text x="375" y="62" font-size="16" fill="#c9a84c" font-family="serif">♄</text>
+          <text x="370" y="88" font-family="Inter, sans-serif" font-size="7" fill="#c9a84c">saturn</text>
+
+          <text x="462" y="24" font-family="Inter, sans-serif" font-size="7" fill="#c9a84c" letter-spacing="1">SOLO</text>
+          <text x="485" y="62" font-size="16" fill="#c9a84c" font-family="serif">♆</text>
+          <text x="480" y="88" font-family="Inter, sans-serif" font-size="7" fill="#c9a84c">neptune</text>
+        </svg>
+        <span class="arch-label">Two clusters · Two solo planets</span>
+      </div>
+
+      <div class="about-prose">
+        <p>The dense personal cluster holds the Moon, Mercury, Mars, Sun, and Venus — nearly everything personal gathered into one mass. This is not abstraction. This is someone whose life happens through direct engagement: hands on, body present, feeling everything in real time. The emotional body, the mind, the drive, the identity, the capacity for connection — all bundled together.</p>
+        <p>The second cluster — Uranus and Jupiter — carries the truth-seeking impulse and the capacity for service. These sit apart from the personal mass, which means the drive toward what is actually real and the instinct to hold responsibility for others operate somewhat independently from the daily machinery of your emotional and mental life. You can serve and seek truth even when the personal world is in turmoil.</p>
+        <p>Saturn sits alone. It cannot follow an instruction if its life depended on it — it can always see a better way. The structural intelligence grounded in the physical world doesn't receive the system; it critiques it. This is not rebelliousness. It is clarity operating without allegiance.</p>
+      </div>
+    </section>
+
+    <hr class="section-rule"/>
+
+    <!-- THE MIND: NEPTUNE -->
+    <section class="about-section">
+      <p class="about-eyebrow">Ruling Planet · The Mind</p>
+      <h2 class="about-heading">Neptune rules the mind<br/>from outside everything</h2>
+
+      <div class="decl-wrap">
+        <div class="decl-chart-wrap">
+          <span class="arch-label">Declination chart</span>
+          <!-- Declination SVG: vertical axis showing planet positions -->
+          <svg viewBox="0 0 200 340" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background zones -->
+            <!-- Ruling mind zone: top, y 20-80 -->
+            <rect x="0" y="20" width="200" height="60" rx="0"
+                  fill="rgba(201,168,76,0.05)"/>
+            <!-- Physical world zone: bottom, y 140-320 -->
+            <rect x="0" y="140" width="200" height="180" rx="0"
+                  fill="rgba(74,106,90,0.04)"/>
+
+            <!-- Zone labels -->
+            <text x="8" y="34" font-family="Inter, sans-serif" font-size="7" fill="#c9a84c" letter-spacing="1.5">RULING MIND</text>
+            <text x="8" y="155" font-family="Inter, sans-serif" font-size="7" fill="#7a746a" letter-spacing="1.5">MOTIVATION</text>
+            <text x="8" y="235" font-family="Inter, sans-serif" font-size="7" fill="#7a746a" letter-spacing="1.5">PHYSICAL WORLD</text>
+
+            <!-- Zone dividers -->
+            <line x1="0" y1="80" x2="200" y2="80" stroke="rgba(201,168,76,0.2)" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="0" y1="140" x2="200" y2="140" stroke="rgba(122,116,106,0.15)" stroke-width="1" stroke-dasharray="3,3"/>
+
+            <!-- Axis line -->
+            <line x1="90" y1="20" x2="90" y2="320" stroke="rgba(122,116,106,0.2)" stroke-width="1"/>
+
+            <!-- NEPTUNE +17.2° → y = 20 + (20-17.2)/50*300 = 20+16.8 = 37 -->
+            <circle cx="90" cy="37" r="5" fill="none" stroke="#c9a84c" stroke-width="1.5"/>
+            <text x="100" y="41" font-size="13" fill="#c9a84c" font-family="serif">♆</text>
+
+            <!-- URANUS -2.7° → y = 20 + (20+2.7)/50*300 = 20+136 = 156 -->
+            <circle cx="90" cy="156" r="4" fill="rgba(74,106,90,0.3)" stroke="rgba(74,106,90,0.6)" stroke-width="1"/>
+            <text x="100" y="160" font-size="12" fill="#4a6a5a" font-family="serif">⛢</text>
+
+            <!-- SATURN -6.4° → y = 20 + (20+6.4)/50*300 = 20+158 = 178 -->
+            <circle cx="90" cy="178" r="4" fill="rgba(201,168,76,0.25)" stroke="rgba(201,168,76,0.6)" stroke-width="1"/>
+            <text x="100" y="182" font-size="12" fill="#c9a84c" font-family="serif">♄</text>
+
+            <!-- JUPITER -13.2° → y = 20 + (20+13.2)/50*300 = 20+199 = 219 -->
+            <circle cx="90" cy="219" r="4" fill="rgba(74,106,90,0.3)" stroke="rgba(74,106,90,0.6)" stroke-width="1"/>
+            <text x="100" y="223" font-size="12" fill="#4a6a5a" font-family="serif">♃</text>
+
+            <!-- VENUS -20.4° → y = 20 + (20+20.4)/50*300 = 20+242 = 262 -->
+            <circle cx="70" cy="262" r="4" fill="rgba(74,106,90,0.3)" stroke="rgba(74,106,90,0.6)" stroke-width="1"/>
+            <text x="80" y="266" font-size="12" fill="#4a6a5a" font-family="serif">♀</text>
+
+            <!-- SUN -21.9° → y = 20 + (20+21.9)/50*300 = 20+251 = 271 -->
+            <circle cx="90" cy="271" r="4" fill="rgba(74,106,90,0.3)" stroke="rgba(74,106,90,0.6)" stroke-width="1"/>
+            <text x="100" y="275" font-size="12" fill="#4a6a5a" font-family="serif">☉</text>
+
+            <!-- MARS -23.2° → y = 20 + (20+23.2)/50*300 = 20+259 = 279 -->
+            <circle cx="70" cy="279" r="4" fill="rgba(74,106,90,0.3)" stroke="rgba(74,106,90,0.6)" stroke-width="1"/>
+            <text x="56" y="283" font-size="12" fill="#4a6a5a" font-family="serif">♂</text>
+
+            <!-- MERCURY -24.5° → y = 20 + (20+24.5)/50*300 = 20+267 = 287 -->
+            <circle cx="90" cy="287" r="4" fill="rgba(74,106,90,0.3)" stroke="rgba(74,106,90,0.6)" stroke-width="1"/>
+            <text x="100" y="291" font-size="12" fill="#4a6a5a" font-family="serif">☿</text>
+
+            <!-- MOON -27.3° → y = 20 + (20+27.3)/50*300 = 20+284 = 304 -->
+            <circle cx="70" cy="304" r="4" fill="rgba(74,106,90,0.3)" stroke="rgba(74,106,90,0.6)" stroke-width="1"/>
+            <text x="56" y="308" font-size="12" fill="#4a6a5a" font-family="serif">☽</text>
+
+            <!-- Group bracket for bottom cluster -->
+            <line x1="48" y1="255" x2="48" y2="312" stroke="rgba(74,106,90,0.3)" stroke-width="1.5"/>
+            <line x1="48" y1="255" x2="52" y2="255" stroke="rgba(74,106,90,0.3)" stroke-width="1.5"/>
+            <line x1="48" y1="312" x2="52" y2="312" stroke="rgba(74,106,90,0.3)" stroke-width="1.5"/>
+          </svg>
+          <span class="arch-label" style="font-size:0.58rem;">Vertical position = declination</span>
+        </div>
+
+        <div class="decl-notes">
+          <div class="planet-note highlight">
+            <div class="planet-note-name">♆ Neptune — ruling the mind</div>
+            <div class="planet-note-text">Alone at the top. The entire cognitive framework operates on different terms. Sees what others don't see. Doesn't always see what others take for granted.</div>
+          </div>
+          <div class="planet-note highlight">
+            <div class="planet-note-name">♄ Saturn — structural intelligence</div>
+            <div class="planet-note-text">Cannot follow an instruction. Can always see a better way. Critiques every system it encounters — not from ideology, from clarity.</div>
+          </div>
+          <div class="planet-note">
+            <div class="planet-note-name">☽ Moon — the seismograph</div>
+            <div class="planet-note-text">Other people's emotional states arrive as physical information before those people have consciously registered what they are feeling.</div>
+          </div>
+          <div class="planet-note">
+            <div class="planet-note-name">♂ Mars — the chameleon</div>
+            <div class="planet-note-text">The personality is fluid, shape-shifting to fit the context. Completely convincing each time because it isn't performance — in that moment, it genuinely is that.</div>
+          </div>
+          <div class="planet-note">
+            <div class="planet-note-name">♀ Venus — the structural rebel</div>
+            <div class="planet-note-text">Cannot sit comfortably within convention regardless of intention. Not from ideology or anger — structurally. The planet of established form inverted into its opposite.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-prose">
+        <p>Neptune ruling the mind from a solo position means the entire cognitive framework operates on different terms, and there is no group in the architecture to mediate or translate that difference. You simply see what you see. The Neptune mind, fed by a Pisces origin, perceives what others cannot — the undercurrents, the thing that is about to happen, the emotional weather that hasn't yet been named.</p>
+        <p>But it also misses what others take for granted. The obvious social signal, the conventional expectation, the thing everyone else understood without being told — these can pass through without registering. You are not inattentive. You are attending to a different layer of reality.</p>
+        <p>This is the source of both the particular gift and the particular isolation. The signal arrives clearly. The transmission back is the hard part.</p>
+      </div>
+    </section>
+
+  </div><!-- end about-body -->
+
+  <!-- CLOSING SECTION: WHY THIS EXISTS -->
+  <section class="closing-section">
+    <div class="closing-inner">
+      <p class="closing-eyebrow">Why this model exists</p>
+      <h2 class="closing-heading">The baby in the bathwater</h2>
+      <div class="closing-prose">
+        <p>Someone liked astrology. The response was dismissal. But when the dismissal wore off and the attention arrived — actual attention, the kind that looks rather than decides — something was there. Not what the tradition claimed. Not the machinery of fate or the language of planets as personalities. Something underneath all of that: a geometric structure that appeared to describe something real.</p>
+        <p>The tradition had wrapped it in enough noise that almost everyone who looked either believed the noise or rejected the whole thing with it. The <strong>baby was still in the bathwater</strong>. It seemed worth saving.</p>
+        <p>Thirty years of application followed — not to prove the model, but to break it. Every domain where it was applied either collapsed the model or confirmed a pattern the model already implied. The structure held. The geometry was consistent. The cross-domain persistence was the evidence: not any single case, but the model's refusal to fail in new territory.</p>
+        <p>This is the reading of the person who looked. The Neptune mind, looking for what is actually there. The Saturn intelligence, unwilling to accept the system as given. The Cancer instinct, wanting to preserve what was fragile and real and worth protecting from the noise. The Pisces origin — standing in the place where the boundary between past and present dissolves — recognising dissolution as structure, not as loss.</p>
+        <p>A guardian standing on dissolving ground, <strong>building something that holds</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">ClarityMap</div>
+      <p class="footer-copy">A geometric model of the zodiac derived from first principles</p>
+    </div>
+  </footer>
+
+</body>
+</html>

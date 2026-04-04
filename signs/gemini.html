@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gemini — Aletheia Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf8f4;
+      --ink: #1a1814;
+      --gold: #c9a84c;
+      --gold-light: #e8d4a0;
+      --muted: #7a746a;
+      --soft: #f0ece4;
+      --border: #e2ddd6;
+      --q-dd: #9a5a4a;
+      --q-dc: #4a6a5a;
+      --q-lc: #5a7a52;
+      --q-ld: #8a7a1a;
+      --g-androgynous: #c9a84c;
+      --g-feminine: #8a5a6a;
+      --g-masculine: #5a6a8a;
+      --sign-accent: #9a5a4a;
+      --sign-accent-soft: rgba(154,90,74,0.07);
+      --sign-gender: #5a6a8a;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 3rem;
+      background: rgba(250,248,244,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; letter-spacing: 0.14em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+    .nav-logo span { color: var(--gold); margin: 0 0.3rem; }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+    .sign-hero {
+      padding: 9rem 2rem 5rem; text-align: center;
+      border-bottom: 1px solid var(--border); position: relative;
+    }
+    .sign-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 40%, rgba(154,90,74,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .sign-breadcrumb { font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); margin-bottom: 2.5rem; }
+    .sign-breadcrumb a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .sign-breadcrumb a:hover { color: var(--sign-accent); }
+    .sign-breadcrumb span { color: var(--border); margin: 0 0.8rem; }
+
+    .sign-glyph-large { font-size: clamp(4rem, 12vw, 7rem); color: var(--sign-accent); line-height: 1; margin-bottom: 1rem; opacity: 0.85; }
+    .sign-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 300; color: var(--ink); letter-spacing: 0.06em; line-height: 1; margin-bottom: 1.2rem; }
+    .sign-tagline { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2.5vw, 1.3rem); font-style: italic; color: var(--muted); font-weight: 300; margin-bottom: 2rem; }
+    .sign-badges { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+    .badge { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.35rem 0.9rem; border-radius: 2px; }
+    .badge-masculine { background: rgba(90,106,138,0.1); color: var(--sign-gender); border: 1px solid rgba(90,106,138,0.25); }
+    .badge-quadrant { background: rgba(154,90,74,0.1); color: var(--sign-accent); border: 1px solid rgba(154,90,74,0.25); }
+    .badge-beat { background: rgba(26,24,20,0.06); color: var(--muted); border: 1px solid var(--border); }
+    .badge-position { background: rgba(26,24,20,0.06); color: var(--muted); border: 1px solid var(--border); }
+
+    .sign-body { max-width: 1100px; margin: 0 auto; padding: 5rem 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+    @media (max-width: 760px) { .sign-body { grid-template-columns: 1fr; gap: 3rem; padding: 3rem 1.5rem; } }
+
+    .wheel-context { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+    .wheel-label { font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+    .wheel-context svg { width: 100%; max-width: 300px; }
+
+    .attributes-block { display: flex; flex-direction: column; gap: 0; }
+    .attr-row { display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+    .attr-row:first-child { border-top: 1px solid var(--border); }
+    .attr-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+    .attr-value { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 400; color: var(--ink); text-align: right; }
+    .attr-value.masculine { color: var(--sign-gender); }
+    .attr-value.terracotta { color: var(--sign-accent); }
+
+    .section-divider { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    .section-divider hr { border: none; border-top: 1px solid var(--border); }
+
+    .sign-prose { max-width: 700px; margin: 0 auto; padding: 5rem 2rem; }
+    .prose-eyebrow { font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--sign-accent); margin-bottom: 1rem; }
+    .prose-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 300; color: var(--ink); margin-bottom: 2.5rem; line-height: 1.2; }
+    .prose-block { margin-bottom: 2rem; }
+    .prose-block p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.18rem); font-weight: 300; line-height: 1.9; color: var(--ink); }
+    .prose-block p + p { margin-top: 1.2rem; }
+    .prose-callout { border-left: 2px solid var(--sign-accent); padding: 1.2rem 1.5rem; margin: 2.5rem 0; background: var(--sign-accent-soft); }
+    .prose-callout p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.2rem); font-style: italic; font-weight: 300; color: var(--ink); line-height: 1.8; }
+    .prose-sub-heading { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; margin-top: 2.5rem; }
+
+    /* Story block — for the Venus connection */
+    .story-block {
+      background: var(--ink); color: var(--cream);
+      padding: 2.5rem; margin: 2.5rem 0;
+      border-radius: 2px;
+    }
+    .story-block p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2vw, 1.15rem); font-weight: 300; line-height: 1.9; color: rgba(250,248,244,0.88); }
+    .story-block p + p { margin-top: 1rem; }
+    .story-label { font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem; opacity: 0.85; }
+
+    .sign-nav-strip { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto 1fr; max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    .sign-nav-item { padding: 2.5rem 0; display: flex; flex-direction: column; gap: 0.4rem; text-decoration: none; transition: opacity 0.2s; }
+    .sign-nav-item:hover { opacity: 0.7; }
+    .sign-nav-item.prev { align-items: flex-start; }
+    .sign-nav-item.next { align-items: flex-end; grid-column: 3; }
+    .sign-nav-item.center { align-items: center; grid-column: 2; justify-content: center; padding: 2.5rem 2rem; }
+    .nav-direction { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+    .nav-sign-glyph { font-size: 1.4rem; color: var(--muted); }
+    .nav-sign-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; color: var(--ink); }
+    .nav-back-zodiac { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-back-zodiac:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="../index.html">Aletheia <span>·</span> Project</a>
+    <ul class="nav-links">
+      <li><a href="../perspective.html">Perspective</a></li>
+      <li><a href="../zodiac.html" class="active">The Zodiac</a></li>
+      <li><a href="../observations.html">Observations</a></li>
+      <li><a href="../about.html">The Traveller</a></li>
+    </ul>
+  </nav>
+
+  <header class="sign-hero">
+    <p class="sign-breadcrumb">
+      <a href="../zodiac.html">The Zodiac</a>
+      <span>/</span>
+      Sign III of XII
+    </p>
+    <div class="sign-glyph-large">♊</div>
+    <h1 class="sign-name">Gemini</h1>
+    <p class="sign-tagline">The Final Shatter. The Last Act Before Life.</p>
+    <div class="sign-badges">
+      <span class="badge badge-masculine">Masculine</span>
+      <span class="badge badge-quadrant">Dark · Destructive</span>
+      <span class="badge badge-beat">Fast Beat</span>
+      <span class="badge badge-position">End</span>
+    </div>
+  </header>
+
+  <div class="sign-body">
+
+    <div class="wheel-context">
+      <p class="wheel-label">Position in the wheel</p>
+
+      <svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- All 12 sectors muted -->
+        <!-- Aries -->
+        <path d="M 140 140 L 40 140 A 100 100 0 0 0 53.4 190 Z"
+              fill="rgba(154,90,74,0.1)" stroke="rgba(154,90,74,0.22)" stroke-width="0.5"/>
+        <!-- Taurus -->
+        <path d="M 140 140 L 53.4 190 A 100 100 0 0 0 90 226.6 Z"
+              fill="rgba(154,90,74,0.08)" stroke="rgba(154,90,74,0.18)" stroke-width="0.5"/>
+        <!-- Dark+constructive -->
+        <path d="M 140 140 L 140 240 A 100 100 0 0 0 190 226.6 Z"
+              fill="rgba(74,106,90,0.12)" stroke="rgba(74,106,90,0.24)" stroke-width="0.5"/>
+        <path d="M 140 140 L 190 226.6 A 100 100 0 0 0 226.6 190 Z"
+              fill="rgba(74,106,90,0.09)" stroke="rgba(74,106,90,0.2)" stroke-width="0.5"/>
+        <path d="M 140 140 L 226.6 190 A 100 100 0 0 0 240 140 Z"
+              fill="rgba(74,106,90,0.07)" stroke="rgba(74,106,90,0.16)" stroke-width="0.5"/>
+        <!-- Light+constructive -->
+        <path d="M 140 140 L 240 140 A 100 100 0 0 0 226.6 90 Z"
+              fill="rgba(90,122,82,0.12)" stroke="rgba(90,122,82,0.24)" stroke-width="0.5"/>
+        <path d="M 140 140 L 226.6 90 A 100 100 0 0 0 190 53.4 Z"
+              fill="rgba(90,122,82,0.09)" stroke="rgba(90,122,82,0.2)" stroke-width="0.5"/>
+        <path d="M 140 140 L 190 53.4 A 100 100 0 0 0 140 40 Z"
+              fill="rgba(90,122,82,0.07)" stroke="rgba(90,122,82,0.16)" stroke-width="0.5"/>
+        <!-- Light+destructive -->
+        <path d="M 140 140 L 140 40 A 100 100 0 0 0 90 53.4 Z"
+              fill="rgba(138,122,26,0.12)" stroke="rgba(138,122,26,0.24)" stroke-width="0.5"/>
+        <path d="M 140 140 L 90 53.4 A 100 100 0 0 0 53.4 90 Z"
+              fill="rgba(138,122,26,0.09)" stroke="rgba(138,122,26,0.2)" stroke-width="0.5"/>
+        <path d="M 140 140 L 53.4 90 A 100 100 0 0 0 40 140 Z"
+              fill="rgba(138,122,26,0.07)" stroke="rgba(138,122,26,0.16)" stroke-width="0.5"/>
+
+        <!-- GEMINI sector highlighted — P2(90,226.6) to P3(140,240) -->
+        <path d="M 140 140 L 90 226.6 A 100 100 0 0 0 140 240 Z"
+              fill="rgba(154,90,74,0.28)" stroke="#9a5a4a" stroke-width="1.5"/>
+
+        <circle cx="140" cy="140" r="100" fill="none" stroke="#9a5a4a" stroke-width="1" opacity="0.35"/>
+        <line x1="40" y1="140" x2="240" y2="140" stroke="rgba(26,24,20,0.14)" stroke-width="0.8" stroke-dasharray="3,4"/>
+        <line x1="140" y1="40" x2="140" y2="240" stroke="rgba(26,24,20,0.14)" stroke-width="0.8" stroke-dasharray="3,4"/>
+        <circle cx="40" cy="140" r="3" fill="rgba(154,90,74,0.6)"/>
+
+        <!-- Spokes -->
+        <line x1="140" y1="140" x2="53.4" y2="190"  stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="90"   y2="226.6" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="140"  y2="240"   stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="190"  y2="226.6" stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="226.6" y2="190"  stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="226.6" y2="90"   stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="190"  y2="53.4"  stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="140"  y2="40"    stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="90"   y2="53.4"  stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="53.4" y2="90"    stroke="rgba(26,24,20,0.1)" stroke-width="0.5"/>
+
+        <circle cx="140" cy="140" r="76" fill="none" stroke="rgba(26,24,20,0.07)" stroke-width="0.6"/>
+
+        <!-- Gemini label — midpoint 195° from 12: r=58 → x=140-15=125, y=140+56=196 -->
+        <text x="120" y="211"
+              font-family="'Cormorant Garamond', serif" font-size="9" font-weight="600"
+              fill="#9a5a4a" text-anchor="middle">Gemini</text>
+        <!-- Glyph outside — r=88, 195°: x=117.2, y=225 -->
+        <text x="108" y="238"
+              font-family="serif" font-size="11" fill="#9a5a4a" text-anchor="middle" opacity="0.9">♊</text>
+
+        <!-- Other glyphs (faint) -->
+        <text x="22"  y="153" font-family="serif" font-size="9" fill="rgba(154,90,74,0.38)" text-anchor="middle">♈</text>
+        <text x="62"  y="210" font-family="serif" font-size="9" fill="rgba(154,90,74,0.35)" text-anchor="middle">♉</text>
+        <text x="164" y="251" font-family="serif" font-size="9" fill="rgba(74,106,90,0.4)"  text-anchor="middle">♋</text>
+        <text x="205" y="228" font-family="serif" font-size="9" fill="rgba(74,106,90,0.32)" text-anchor="middle">♌</text>
+        <text x="228" y="195" font-family="serif" font-size="9" fill="rgba(74,106,90,0.28)" text-anchor="middle">♍</text>
+        <text x="250" y="148" font-family="serif" font-size="9" fill="rgba(90,122,82,0.4)"  text-anchor="middle">♎</text>
+        <text x="227" y="100" font-family="serif" font-size="9" fill="rgba(90,122,82,0.32)" text-anchor="middle">♏</text>
+        <text x="196" y="67"  font-family="serif" font-size="9" fill="rgba(90,122,82,0.28)" text-anchor="middle">♐</text>
+        <text x="148" y="26"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.4)" text-anchor="middle">♑</text>
+        <text x="88"  y="47"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.32)" text-anchor="middle">♒</text>
+        <text x="46"  y="95"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.4)" text-anchor="middle">♓</text>
+
+        <circle cx="140" cy="140" r="2.5" fill="rgba(26,24,20,0.22)"/>
+        <text x="140" y="158" font-family="'Inter', sans-serif" font-size="6.5" fill="rgba(26,24,20,0.28)" text-anchor="middle" letter-spacing="0.1em">anticlockwise</text>
+      </svg>
+
+      <p class="wheel-label" style="color: var(--sign-accent); opacity: 0.8;">III of XII · end of the dark</p>
+    </div>
+
+    <!-- ATTRIBUTES -->
+    <div class="attributes-block">
+      <div class="attr-row">
+        <span class="attr-label">Sign</span>
+        <span class="attr-value">III — Gemini ♊</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Gender</span>
+        <span class="attr-value masculine">Masculine</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Quadrant</span>
+        <span class="attr-value terracotta">Dark · Destructive</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Position within quadrant</span>
+        <span class="attr-value">End</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Beat</span>
+        <span class="attr-value">Fast — builds</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Polarity</span>
+        <span class="attr-value">The completion of clearing</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Follows</span>
+        <span class="attr-value">Taurus (middle · feminine)</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Precedes</span>
+        <span class="attr-value">Cancer (beginning · feminine)</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-divider"><hr/></div>
+
+  <section class="sign-prose">
+    <p class="prose-eyebrow">The Traveller's Observation</p>
+    <h2 class="prose-heading">Destruction does not end in rubble — it ends in clearing</h2>
+
+    <div class="prose-block">
+      <p>By the time the wheel reaches Gemini, the dark+destructive work is almost done. Aries opened the breach. Taurus held the full weight of the breaking. Gemini is the last move — the final stroke that completes the clearing. After Gemini, the destruction is finished. The wheel does not destroy again until much later. What comes next is Cancer: the first life, the first building, the beginning of something new in the now-cleared space.</p>
+      <p>Gemini makes that possible. The destruction is not complete until Gemini completes it.</p>
+    </div>
+
+    <!-- VENUS / STAR STORY CONNECTION -->
+    <div class="story-block">
+      <p class="story-label">From the Star Story</p>
+      <p>Venus is the first Gemini. A wandering planet from a dying solar system — alive, warm, carrying momentum from somewhere else. It moved through the galaxy observing other solar systems, never settling, always in motion. When it entered ours, it did not arrive quietly. It tipped Uranus on its side. It triggered the collision that formed our Moon. It stripped Mercury bare. It rearranged everything it touched.</p>
+      <p>And then it settled. Into the perfect orbit we now call Venus. Retrograde — spinning backwards. The only planet that does.</p>
+      <p>The end of the Gemini collision is where Cancer begins. The Moon stabilised the Earth. Seasons formed. Life started. The destruction was complete, and out of it came everything.</p>
+    </div>
+
+    <p class="prose-sub-heading">Masculine at the end</p>
+    <div class="prose-block">
+      <p>Gemini is masculine — forward-facing, oriented toward what comes next. But it occupies the end position. This is a specific combination: it completes things by moving forward through them, not by sitting in them. The last act of destruction in Gemini is not a lingering one. It is swift, clear, and already facing the door.</p>
+      <p>This is why Gemini has a reputation for moving on quickly. It is not inconstancy — it is the nature of the end position in a masculine sign. The completion and the departure happen in the same motion. Gemini finishes the destruction and is already oriented toward what the clearing made possible.</p>
+    </div>
+
+    <div class="prose-callout">
+      <p>Gemini does not mourn the wreckage. It sees the open ground. The destruction was always in service of something — Gemini is the first sign that can see what that something is.</p>
+    </div>
+
+    <p class="prose-sub-heading">The fast beat</p>
+    <div class="prose-block">
+      <p>Like all dark-half signs, Gemini runs its own rising arc — its own tooth in the sawtooth. It enters at the base and builds toward its peak. In Gemini, this rising energy is the acceleration of completion: the gathering force of a final move. It gathers speed toward the end of the quadrant, and at its peak, the clearing is done.</p>
+    </div>
+
+    <p class="prose-sub-heading">What this looks like in a person</p>
+    <div class="prose-block">
+      <p>Gemini people can see clearly through a situation that others are still inside of. Not because they are detached — they are dark-half signs, fully in the inner world — but because they are at the end of the breaking. They have a view of what remains when everything that couldn't hold up has already gone. This gives them a kind of precision in assessing things. They don't sentimentalise what didn't survive. They see what did.</p>
+      <p>They move quickly. The masculine end-position creates people who complete and depart simultaneously. This reads to others as unpredictability or a short attention span. It is neither. Gemini is complete when the thing is done — and when it is done, staying would be false. They don't linger in finished rooms.</p>
+      <p>They are also, at their best, connectors of things. The end of one quadrant touches the beginning of the next. Gemini sits at the threshold between the dark+destructive and the dark+constructive — between the clearing and the first building. They can speak both languages. They have seen the end of the old and the potential of the new, and they can move between the two with an ease that other signs find difficult.</p>
+    </div>
+
+    <p class="prose-sub-heading">The wanderer quality</p>
+    <div class="prose-block">
+      <p>Venus — the first Gemini — never fully belonged to any solar system until it chose to settle in ours. And even then, it spins the wrong way. There is something in Gemini that remains slightly apart from the system it operates in. Not alienated — curious. Observing. Carrying something from another context that the current one doesn't quite account for.</p>
+      <p>Gemini people often feel this. A sense that they arrived from somewhere slightly different. That the map they carry doesn't quite match the territory everyone else is reading. This is not a flaw. It is the Venusian inheritance: the end-sign of destruction always carries the memory of what it passed through to get here.</p>
+    </div>
+
+  </section>
+
+  <div class="sign-nav-strip">
+    <a class="sign-nav-item prev" href="taurus.html">
+      <span class="nav-direction">← Previous</span>
+      <span class="nav-sign-glyph">♉</span>
+      <span class="nav-sign-name">Taurus</span>
+    </a>
+    <a class="sign-nav-item center" href="../zodiac.html">
+      <span class="nav-back-zodiac">↑ All signs</span>
+    </a>
+    <a class="sign-nav-item next" href="cancer.html">
+      <span class="nav-direction">Next →</span>
+      <span class="nav-sign-glyph">♋</span>
+      <span class="nav-sign-name">Cancer</span>
+    </a>
+  </div>
+
+</body>
+</html>

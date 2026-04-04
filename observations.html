@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Observations — ClarityMap</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf8f4;
+      --ink: #1a1814;
+      --gold: #c9a84c;
+      --muted: #7a746a;
+      --border: #e2ddd6;
+      --soft: #f0ece4;
+      --q-dd: #9a5a4a;
+      --q-dc: #4a6a5a;
+      --q-lc: #5a7a52;
+      --q-ld: #8a7a1a;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 3rem;
+      background: rgba(250,248,244,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; letter-spacing: 0.14em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+    .nav-logo span { color: var(--gold); margin: 0 0.3rem; }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+    /* ── HERO ── */
+    .obs-hero {
+      background: var(--ink); padding: 10rem 2rem 7rem;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .obs-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 70%, rgba(201,168,76,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow { font-size: 0.65rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); margin-bottom: 2rem; opacity: 0.8; }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 8vw, 5.5rem);
+      font-weight: 300; color: var(--cream); line-height: 1.05;
+      letter-spacing: 0.03em; margin-bottom: 2rem;
+    }
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      font-style: italic; font-weight: 300;
+      color: rgba(250,248,244,0.5); max-width: 580px; margin: 0 auto;
+      line-height: 1.85;
+    }
+    .hero-claim {
+      margin-top: 4rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      font-weight: 600; color: var(--gold);
+      letter-spacing: 0.04em; line-height: 1.6;
+      max-width: 640px; margin-left: auto; margin-right: auto;
+    }
+
+    /* ── BODY ── */
+    .obs-body { max-width: 900px; margin: 0 auto; padding: 6rem 2rem; }
+
+    .obs-section { margin-bottom: 5rem; }
+    .obs-eyebrow { font-size: 0.63rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem; }
+    .obs-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 300; color: var(--ink); line-height: 1.15;
+      margin-bottom: 2rem;
+    }
+    .obs-prose p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      font-weight: 300; line-height: 1.9;
+      color: var(--ink); margin-bottom: 1.4rem;
+    }
+    .obs-prose p:last-child { margin-bottom: 0; }
+    .obs-prose strong { font-weight: 600; }
+
+    .section-rule { border: none; border-top: 1px solid var(--border); margin: 5rem 0; }
+
+    /* ── LONGITUDE DIAGRAM ── */
+    .longitude-wrap {
+      margin: 3rem 0;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 2.5rem 1.5rem;
+      overflow-x: auto;
+    }
+    .longitude-wrap svg { min-width: 680px; width: 100%; }
+    .longitude-label {
+      font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); text-align: center; margin-top: 1rem;
+    }
+
+    /* ── SIGN ZONE GRID ── */
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      margin: 3rem 0;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 700px) { .zone-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 480px) { .zone-grid { grid-template-columns: 1fr; } }
+
+    .zone-card {
+      background: var(--cream);
+      padding: 1.8rem 1.5rem;
+    }
+    .zone-card-header {
+      display: flex; align-items: baseline; gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+    .zone-glyph { font-size: 1.5rem; line-height: 1; }
+    .zone-name-wrap {}
+    .zone-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem; font-weight: 400; color: var(--ink);
+      display: block;
+    }
+    .zone-lon {
+      font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    .zone-tagline {
+      font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .zone-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.98rem; font-weight: 300; line-height: 1.75;
+      color: var(--ink);
+    }
+    /* Quadrant accent borders */
+    .zone-dd { border-top: 3px solid var(--q-dd); }
+    .zone-dc { border-top: 3px solid var(--q-dc); }
+    .zone-lc { border-top: 3px solid var(--q-lc); }
+    .zone-ld { border-top: 3px solid var(--q-ld); }
+    .zone-dd .zone-glyph, .zone-dd .zone-tagline { color: var(--q-dd); }
+    .zone-dc .zone-glyph, .zone-dc .zone-tagline { color: var(--q-dc); }
+    .zone-lc .zone-glyph, .zone-lc .zone-tagline { color: var(--q-lc); }
+    .zone-ld .zone-glyph, .zone-ld .zone-tagline { color: var(--q-ld); }
+
+    /* ── PROOF BLOCK ── */
+    .proof-block {
+      background: var(--ink); color: var(--cream);
+      padding: 3rem; margin: 3rem 0; border-radius: 2px;
+    }
+    .proof-label {
+      font-size: 0.6rem; letter-spacing: 0.26em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.4rem; opacity: 0.8;
+    }
+    .proof-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+      font-weight: 300; line-height: 1.85;
+      color: rgba(250,248,244,0.88);
+    }
+    .proof-text strong { color: var(--gold); font-weight: 400; }
+
+    /* ── HEMISPHERE DIAGRAM ── */
+    .hemisphere-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5px; background: var(--border);
+      border: 1px solid var(--border);
+      margin: 3rem 0;
+    }
+    @media (max-width: 560px) { .hemisphere-grid { grid-template-columns: 1fr; } }
+    .hemisphere-card {
+      background: var(--cream); padding: 2.5rem 2rem;
+    }
+    .hemisphere-card.south { background: rgba(74,106,90,0.04); }
+    .hemisphere-card.north { background: rgba(201,168,76,0.03); }
+    .hemi-label {
+      font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .hemi-label.south { color: var(--q-lc); }
+    .hemi-label.north { color: var(--muted); }
+    .hemi-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem; font-weight: 300;
+      margin-bottom: 1.2rem; color: var(--ink);
+    }
+    .hemi-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; font-weight: 300; line-height: 1.75;
+      color: var(--ink);
+    }
+
+    /* ── GREAT YEAR ── */
+    .great-year-section {
+      background: var(--ink); color: var(--cream);
+      padding: 6rem 2rem;
+    }
+    .great-year-inner { max-width: 760px; margin: 0 auto; }
+    .gy-eyebrow { font-size: 0.63rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; opacity: 0.8; }
+    .gy-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 300; color: var(--cream);
+      margin-bottom: 2.5rem; line-height: 1.15;
+    }
+    .gy-prose p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      font-weight: 300; line-height: 1.9;
+      color: rgba(250,248,244,0.8); margin-bottom: 1.4rem;
+    }
+    .gy-prose strong { color: var(--gold); font-weight: 400; }
+    .gy-ages {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5px; background: rgba(250,248,244,0.1);
+      border: 1px solid rgba(250,248,244,0.1);
+      margin: 3rem 0;
+    }
+    @media (max-width: 560px) { .gy-ages { grid-template-columns: 1fr; } }
+    .age-card {
+      background: rgba(26,24,20,0.95);
+      padding: 2rem;
+    }
+    .age-label { font-size: 0.6rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(250,248,244,0.35); margin-bottom: 0.6rem; }
+    .age-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem; font-weight: 300; color: var(--gold); margin-bottom: 1rem;
+    }
+    .age-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.98rem; font-weight: 300; line-height: 1.7;
+      color: rgba(250,248,244,0.65);
+    }
+    .age-card.current .age-name { color: var(--cream); }
+    .age-card.current { border-left: 2px solid var(--gold); }
+
+    /* ── CLOSING STATEMENT ── */
+    .closing-statement {
+      padding: 5rem 2rem; text-align: center;
+      border-top: 1px solid var(--border);
+    }
+    .closing-statement-inner { max-width: 640px; margin: 0 auto; }
+    .statement-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 3vw, 1.7rem);
+      font-weight: 300; line-height: 1.7; color: var(--ink);
+      font-style: italic;
+    }
+    .statement-text strong { font-style: normal; font-weight: 600; color: var(--ink); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--ink); border-top: 1px solid rgba(250,248,244,0.08);
+      padding: 3rem 2rem; text-align: center;
+    }
+    .footer-inner { max-width: 700px; margin: 0 auto; }
+    .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 300; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(250,248,244,0.35); margin-bottom: 0.8rem; }
+    .footer-logo span { color: var(--gold); margin: 0 0.25rem; }
+    .footer-copy { font-size: 0.68rem; letter-spacing: 0.08em; color: rgba(250,248,244,0.2); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">ClarityMap</a>
+    <ul class="nav-links">
+      <li><a href="zodiac.html">The Model</a></li>
+      <li><a href="perspective.html">Perspective</a></li>
+      <li><a href="about.html">The Traveller</a></li>
+      <li><a href="observations.html" class="active">Observations</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="obs-hero">
+    <p class="hero-eyebrow">A bold claim · Geometry expressed in geography</p>
+    <h1 class="hero-title">The Wheel<br/>on the Earth</h1>
+    <p class="hero-subtitle">The zodiac is not a human interpretation applied to the world. It is a geometric structure imprinted on the planet — fixed, permanent, readable in culture and geography.</p>
+    <p class="hero-claim">This is not astrology. This is not mythology.<br/>This is geometry expressed through living cultures on a living planet.</p>
+  </section>
+
+  <!-- BODY -->
+  <div class="obs-body">
+
+    <!-- THE CLAIM -->
+    <section class="obs-section">
+      <p class="obs-eyebrow">The mechanism · Longitude</p>
+      <h2 class="obs-heading">Longitude gives you the sign.<br/>The wheel does not move.</h2>
+      <div class="obs-prose">
+        <p>Start at the International Date Line — 180 degrees longitude. This is the choke point of the wheel. The place where east and west meet. Where yesterday and tomorrow touch. Where the calendar resets. It is no accident that humanity chose this exact location to mark the beginning and end of each day. The planet itself marked it first.</p>
+        <p>From the date line, move east. Every thirty degrees is one sign. Twelve signs. Twelve zones. Three hundred and sixty degrees. One complete revolution of the Earth. The wheel is imprinted by longitude. It does not shift with the seasons. It does not move with precession. It is fixed to the ground.</p>
+        <p>The Milky Way is old enough, large enough, and stable enough to produce a fixed permanent impression on our geography. Political systems change. Climates shift. Empires rise and dissolve. The galactic field does not move on any timescale that matters to human life. It was there before the first culture existed and will be there after the last one ends.</p>
+      </div>
+
+      <!-- Longitude diagram SVG -->
+      <div class="longitude-wrap">
+        <svg viewBox="0 0 720 110" xmlns="http://www.w3.org/2000/svg">
+          <!-- Band fills: each band = 60px wide -->
+          <!-- Aries I: dark+destructive -->
+          <rect x="0"   y="30" width="60" height="44" fill="rgba(154,90,74,0.14)"/>
+          <!-- Taurus II: dark+destructive -->
+          <rect x="60"  y="30" width="60" height="44" fill="rgba(154,90,74,0.08)"/>
+          <!-- Gemini III: dark+destructive -->
+          <rect x="120" y="30" width="60" height="44" fill="rgba(154,90,74,0.14)"/>
+          <!-- Cancer IV: dark+constructive -->
+          <rect x="180" y="30" width="60" height="44" fill="rgba(74,106,90,0.12)"/>
+          <!-- Leo V: dark+constructive -->
+          <rect x="240" y="30" width="60" height="44" fill="rgba(74,106,90,0.08)"/>
+          <!-- Virgo VI: dark+constructive -->
+          <rect x="300" y="30" width="60" height="44" fill="rgba(74,106,90,0.12)"/>
+          <!-- Libra VII: light+constructive -->
+          <rect x="360" y="30" width="60" height="44" fill="rgba(90,122,82,0.12)"/>
+          <!-- Scorpio VIII: light+constructive -->
+          <rect x="420" y="30" width="60" height="44" fill="rgba(90,122,82,0.08)"/>
+          <!-- Sagittarius IX: light+constructive -->
+          <rect x="480" y="30" width="60" height="44" fill="rgba(90,122,82,0.12)"/>
+          <!-- Capricorn X: light+destructive -->
+          <rect x="540" y="30" width="60" height="44" fill="rgba(138,122,26,0.12)"/>
+          <!-- Aquarius XI: light+destructive -->
+          <rect x="600" y="30" width="60" height="44" fill="rgba(138,122,26,0.08)"/>
+          <!-- Pisces XII: light+destructive -->
+          <rect x="660" y="30" width="60" height="44" fill="rgba(138,122,26,0.12)"/>
+
+          <!-- Dividers -->
+          <line x1="60"  y1="30" x2="60"  y2="74" stroke="rgba(122,116,106,0.18)" stroke-width="1"/>
+          <line x1="120" y1="30" x2="120" y2="74" stroke="rgba(122,116,106,0.18)" stroke-width="1"/>
+          <line x1="180" y1="30" x2="180" y2="74" stroke="rgba(122,116,106,0.35)" stroke-width="1.5"/>
+          <line x1="240" y1="30" x2="240" y2="74" stroke="rgba(122,116,106,0.18)" stroke-width="1"/>
+          <line x1="300" y1="30" x2="300" y2="74" stroke="rgba(122,116,106,0.18)" stroke-width="1"/>
+          <line x1="360" y1="30" x2="360" y2="74" stroke="rgba(122,116,106,0.35)" stroke-width="1.5"/>
+          <line x1="420" y1="30" x2="420" y2="74" stroke="rgba(122,116,106,0.18)" stroke-width="1"/>
+          <line x1="480" y1="30" x2="480" y2="74" stroke="rgba(122,116,106,0.18)" stroke-width="1"/>
+          <line x1="540" y1="30" x2="540" y2="74" stroke="rgba(122,116,106,0.35)" stroke-width="1.5"/>
+          <line x1="600" y1="30" x2="600" y2="74" stroke="rgba(122,116,106,0.18)" stroke-width="1"/>
+          <line x1="660" y1="30" x2="660" y2="74" stroke="rgba(122,116,106,0.18)" stroke-width="1"/>
+
+          <!-- Border -->
+          <rect x="0" y="30" width="720" height="44" fill="none" stroke="rgba(122,116,106,0.3)" stroke-width="1"/>
+
+          <!-- Choke point marker -->
+          <line x1="0" y1="20" x2="0" y2="80" stroke="#c9a84c" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <line x1="720" y1="20" x2="720" y2="80" stroke="#c9a84c" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <text x="4" y="17" font-family="Inter, sans-serif" font-size="7" fill="#c9a84c" letter-spacing="1">CHOKE POINT · 180°</text>
+
+          <!-- Glyph labels -->
+          <text x="30"  y="56" text-anchor="middle" font-size="14" fill="#9a5a4a" font-family="serif">♈</text>
+          <text x="90"  y="56" text-anchor="middle" font-size="14" fill="#9a5a4a" font-family="serif">♉</text>
+          <text x="150" y="56" text-anchor="middle" font-size="14" fill="#9a5a4a" font-family="serif">♊</text>
+          <text x="210" y="56" text-anchor="middle" font-size="14" fill="#4a6a5a" font-family="serif">♋</text>
+          <text x="270" y="56" text-anchor="middle" font-size="14" fill="#4a6a5a" font-family="serif">♌</text>
+          <text x="330" y="56" text-anchor="middle" font-size="14" fill="#4a6a5a" font-family="serif">♍</text>
+          <text x="390" y="56" text-anchor="middle" font-size="14" fill="#5a7a52" font-family="serif">♎</text>
+          <text x="450" y="56" text-anchor="middle" font-size="14" fill="#5a7a52" font-family="serif">♏</text>
+          <text x="510" y="56" text-anchor="middle" font-size="14" fill="#5a7a52" font-family="serif">♐</text>
+          <text x="570" y="56" text-anchor="middle" font-size="14" fill="#8a7a1a" font-family="serif">♑</text>
+          <text x="630" y="56" text-anchor="middle" font-size="14" fill="#8a7a1a" font-family="serif">♒</text>
+          <text x="690" y="56" text-anchor="middle" font-size="14" fill="#8a7a1a" font-family="serif">♓</text>
+
+          <!-- Longitude labels below -->
+          <text x="0"   y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">180°</text>
+          <text x="60"  y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">150°W</text>
+          <text x="120" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">120°W</text>
+          <text x="180" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">90°W</text>
+          <text x="240" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">60°W</text>
+          <text x="300" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">30°W</text>
+          <text x="360" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">0°</text>
+          <text x="420" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">30°E</text>
+          <text x="480" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">60°E</text>
+          <text x="540" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">90°E</text>
+          <text x="600" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">120°E</text>
+          <text x="660" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">150°E</text>
+          <text x="720" y="90" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#7a746a">180°</text>
+
+          <!-- Direction arrow -->
+          <text x="340" y="108" text-anchor="middle" font-family="Inter,sans-serif" font-size="7" fill="#7a746a" letter-spacing="2">← WEST · · · EAST →</text>
+        </svg>
+        <p class="longitude-label">The twelve sign zones mapped by longitude · starting at the International Date Line · moving east · 30° per sign</p>
+      </div>
+    </section>
+
+    <hr class="section-rule"/>
+
+    <!-- SIGN ZONES -->
+    <section class="obs-section">
+      <p class="obs-eyebrow">Part Two · The wheel on the Earth</p>
+      <h2 class="obs-heading">The twelve zones</h2>
+      <div class="obs-prose">
+        <p>What follows is observation, not interpretation. Each zone was encountered without the conclusion already written. The pattern was found by looking, not by fitting. Where the evidence contradicts the expected, the evidence is reported as it stands.</p>
+      </div>
+
+      <div class="zone-grid">
+
+        <!-- I ARIES -->
+        <div class="zone-card zone-dd">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♈</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Aries</span>
+              <span class="zone-lon">180° – 150°W</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Choke Point</div>
+          <div class="zone-body">Tonga. Samoa. Hawaii. The central Pacific. The choke point energy made human: gender not yet divided into its separate flows, food arriving without ownership, life lived in pure present tense. Every culture that sits at the choke point on Earth shares the same qualities — innocence, openness, immediate abundance, no separation between masculine and feminine. They are expressing the geometry of the place they live. The planet itself marked this location as the beginning and end of each day. Humanity did not invent that choice. It confirmed it.</div>
+        </div>
+
+        <!-- II TAURUS -->
+        <div class="zone-card zone-dd">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♉</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Taurus</span>
+              <span class="zone-lon">150° – 120°W</span>
+            </span>
+          </div>
+          <div class="zone-tagline">Abundance</div>
+          <div class="zone-body">The Pacific coast of North America. Seattle. Portland. California. Tahiti. The first sign after the choke point where the feminine spiral reaches its maximum power. The Duwamish people of Seattle — ten thousand years of living in perfect relationship with the most abundant land on Earth. Tahiti: a paradise of extraordinary beauty, the people generous and open and rooted in land and sea with a completeness that visitors could barely comprehend. The earth at its most giving.</div>
+        </div>
+
+        <!-- III GEMINI -->
+        <div class="zone-card zone-dd">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♊</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Gemini</span>
+              <span class="zone-lon">120° – 90°W</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Duality</div>
+          <div class="zone-body">The heart of America. The Rocky Mountains, the Great Plains, the Midwest, Texas. America holds its contradictions without resolving them — rich and poor, sacred and profane, the loudest proclamations of freedom alongside the deepest structures of unfreedom. This is not hypocrisy. It is Gemini: the sign that does not resolve opposites but holds them in motion simultaneously. Tornado Alley runs straight through the middle of this zone. The atmosphere itself expressing Gemini — two air masses meeting, two forces in collision, spinning into transformation. The land and the sky saying the same thing.</div>
+        </div>
+
+        <!-- IV CANCER -->
+        <div class="zone-card zone-dc">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♋</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Cancer</span>
+              <span class="zone-lon">90° – 60°W</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Tribe</div>
+          <div class="zone-body">The eastern United States. New York. Washington DC. Every immigrant culture that arrived on this coast immediately clustered into its own community — not because of racism alone, but because Cancer is the sign that organises around belonging. Washington DC: the city that protects the whole nation, and the city most organised around which group you belong to. The warmth inside the group exactly matched by the coldness outside it. Cancer's shadow is conspiracy — the belief that hidden forces are always threatening the home. Washington generates both in equal measure.</div>
+        </div>
+
+        <!-- V LEO -->
+        <div class="zone-card zone-dc">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♌</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Leo</span>
+              <span class="zone-lon">60° – 30°W</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Performance</div>
+          <div class="zone-body">The Atlantic. Brazil. Brazil is the most Leo culture on Earth. The biggest carnival in the world. The most extravagant collective performance in human history. The body as art. Football as theatre and religion. The stadium not a sports venue but a temple of collective radiance.</div>
+        </div>
+
+        <!-- VI VIRGO -->
+        <div class="zone-card zone-dc">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♍</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Virgo</span>
+              <span class="zone-lon">30°W – 0°</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Administrator</div>
+          <div class="zone-body">Ireland. England. Western Europe. The Greenwich meridian runs through the heart of this zone. England did not just build the largest empire in history. It administered one — the paperwork, the railways, the civil service, the classification of everything. No culture has been so committed to the correct functioning of systems. The colonial project was justified entirely in Virgoan terms: we are bringing order and proper functioning to those who lack it. Always doing their best. Always certain they were helping. Virgo at its best is one of the finest expressions of the human spirit. Virgo misdirected is what happened next.</div>
+        </div>
+
+        <!-- VII LIBRA -->
+        <div class="zone-card zone-lc">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♎</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Libra</span>
+              <span class="zone-lon">0° – 30°E</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Balance</div>
+          <div class="zone-body">The full length of Africa. Scandinavia. Greece. The East African Rift Valley — the cradle of the human species — sits squarely in this zone. The point of maximum expansion on the torus is the point where the geometry is most fully expressed in matter. That the human animal first walked upright in the field of balance, of meeting, of relation, does not surprise. Balance is what walking upright requires. The Nobel Peace Prize is awarded from Norway — not by accident. The scales of justice are not a symbol invented by someone. They rose naturally from a Libran ground. Western philosophy was born here as a practice of dialogue: truth arriving not from one mind alone but from the space between two minds in genuine relation.</div>
+        </div>
+
+        <!-- VIII SCORPIO -->
+        <div class="zone-card zone-lc">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♏</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Scorpio</span>
+              <span class="zone-lon">30° – 60°E</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Hidden Power</div>
+          <div class="zone-body">The Middle East. Russia. The Horn of Africa. The oldest continuously inhabited cities on Earth sit in this zone: Jericho, Damascus. The three great Abrahamic faiths — Judaism, Christianity, Islam — all emerged from or crystallised here. Scorpio is the sign most concerned with what lies beneath the surface of things. Religion — genuine religion, not the institutional shell — is the Scorpionic impulse made collective: the drive to reach through the surface of existence and touch what is underneath it. These faiths were not invented here. They arose because the ground called them up. Ethiopia: the only African nation to defeat a European colonial power in open battle and remain free. Every empire that has marched into Scorpio territory has come back changed, diminished, often destroyed.</div>
+        </div>
+
+        <!-- IX SAGITTARIUS -->
+        <div class="zone-card zone-lc">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♐</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Sagittarius</span>
+              <span class="zone-lon">60° – 90°E</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Examined Life</div>
+          <div class="zone-body">India. Iran. The subcontinent almost perfectly centred in this zone. The Vedic tradition is the oldest continuously living philosophical system on Earth — not a single revealed truth held against all others, but a vast living inquiry. India gave the world the zero: the philosophical insight that nothing is also something, that the space between is as real as the things on either side of it. Buddhism arose here — a man who sat under a tree and refused to move until he understood the nature of suffering. The Persian poetic tradition: Rumi, Hafez, Omar Khayyam. The world has borrowed deeply and credited poorly. The ground keeps giving regardless.</div>
+        </div>
+
+        <!-- X CAPRICORN -->
+        <div class="zone-card zone-ld">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♑</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Capricorn</span>
+              <span class="zone-lon">90° – 120°E</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Long Game</div>
+          <div class="zone-body">China. Beijing at 116°E, the zone almost perfectly centred on it. China has been a continuous civilisation for longer than almost any other on Earth — continuous in the sense that the underlying character of the place has not changed. The same long view, the same instinct to accumulate rather than spend, the preference for the plan over the moment, the slow accumulation of position over the dramatic gesture. A five-year plan is a short-term document. A generation is a medium-term unit. A century is where the real planning begins. Vietnam has been invaded by China, France, Japan, and the United States, and has outlasted all of them — not through superior force, through Capricornian endurance. The land will still be here when you leave.</div>
+        </div>
+
+        <!-- XI AQUARIUS -->
+        <div class="zone-card zone-ld">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♒</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Aquarius</span>
+              <span class="zone-lon">120° – 150°E</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Necessary Fire</div>
+          <div class="zone-body">Japan. Korea. The Philippines. Australia. Japan has reinvented itself more completely than any other culture in recorded history — not once but repeatedly. The Meiji Restoration was a deliberate, total dismantling of a feudal order replaced in a single generation. The cherry blossom is not decoration — it is a philosophical statement that beauty is inseparable from impermanence. Australia's political tradition produced radical social legislation before almost anywhere else on Earth: the secret ballot, the eight-hour working day, votes for women — not because Australians are more virtuous, but because the ground generates the impulse to change what is wrong. The mateship culture, the hatred of the tall poppy, is Aquarius organised into a social code.</div>
+        </div>
+
+        <!-- XII PISCES -->
+        <div class="zone-card zone-ld">
+          <div class="zone-card-header">
+            <span class="zone-glyph">♓</span>
+            <span class="zone-name-wrap">
+              <span class="zone-name">Pisces</span>
+              <span class="zone-lon">150°E – 180°</span>
+            </span>
+          </div>
+          <div class="zone-tagline">The Last Shore</div>
+          <div class="zone-body">New Zealand. Papua New Guinea. The Pacific islands. Something is ending. Papua New Guinea: eight hundred distinct languages in a territory the size of California, as if even human communication is dissolving back into its elements. New Zealand: the last significant landmass to be settled, simultaneously one of the most geologically violent — still being made, still erupting. The Māori understanding — <em>tangata whenua</em>, people of the land — is not a claim of ownership. It is a statement of identity. The Pacific navigators who crossed the largest ocean on Earth in outrigger canoes did not conquer the ocean. They became permeable to it. The wayfinder is the wave. The destination arrives.</div>
+        </div>
+
+      </div><!-- end zone-grid -->
+
+      <!-- Boundary evidence -->
+      <div class="obs-prose" style="margin-top: 3rem;">
+        <p>The zones themselves are one kind of evidence. The boundaries are another. If the model is real, then the lines between signs should be observable — not just the zones but the transitions, the places where one energy ends and another begins. A country that straddles a sign boundary should express that tension structurally, not as a historical accident but as a permanent geometric condition.</p>
+      </div>
+
+      <div class="proof-block" style="margin-top: 1.5rem;">
+        <div class="proof-label">The boundary test · Libra / Scorpio · 30° East</div>
+        <p class="proof-text">The cusp of rebellion in the wheel falls at 30 degrees east longitude on the Earth. Kyiv sits at approximately 30.5 degrees east — right on the line. The country of Ukraine straddles it directly. Western Ukraine and Lviv, at around 24 degrees, sit deep in Libra: the orientation toward Europe, toward balance, toward relation, toward the other. Eastern Ukraine — Kharkiv, Donetsk — pushes past 36 degrees into Scorpio: depth, memory, the hidden power, the interior that does not explain itself and does not need to. <strong>The west faces toward Brussels. The east faces toward Moscow. They are not having a political disagreement. They are expressing two geometrically incompatible energies that happen to share a country.</strong> The model does not predict that this division will be resolved by politics. You cannot pass legislation that moves the ground. The cusp of rebellion — two different powers meeting head on — is written into the land itself.</p>
+      </div>
+
+      <div class="proof-block" style="background: rgba(26,24,20,0.85); margin-top: 1.5px;">
+        <div class="proof-label">Further boundary evidence · The Balkans · Israel and Palestine</div>
+        <p class="proof-text">The Balkans sit at the same Libra/Scorpio boundary and tell a related story — the zone of balance perpetually tipping into hidden-power conflict, the open sky of Libra meeting the ancient depth of Scorpio, producing a region that has held the tension between these two forces for as long as recorded history reaches. Israel and Palestine are further into Scorpio — the zone where the most important things are never on the surface, where memory goes back before written history, where conflicts predate the political frameworks that are supposed to contain them. <strong>These are not political problems that have resisted political solutions. They are geometry that has resisted political solutions.</strong> The land holds what the land holds. The model predicted this before the observation was made.</p>
+      </div>
+
+      <!-- Proof block -->
+      <div class="proof-block" style="background: var(--ink); margin-top: 1.5px;">
+        <div class="proof-label">The test · What disproof would look like</div>
+        <p class="proof-text">The model can be tested. A zone should consistently express its sign's character across cultures, geographies, and historical periods — including cultures that had no contact with each other and no knowledge of the model. Where the model predicts depth and concealment, the field should produce it. Where it predicts balance and relation, those should be the organising principles. <strong>The East African Rift Valley sitting in the Libra zone is not an observation made after the conclusion. The human species emerged at the point of maximum opening on the torus. That is either the model working or the most precise coincidence in the history of the Earth.</strong></p>
+      </div>
+    </section>
+
+    <hr class="section-rule"/>
+
+    <!-- HEMISPHERE AND LATITUDE -->
+    <section class="obs-section">
+      <p class="obs-eyebrow">Two further modifiers · Hemisphere and latitude</p>
+      <h2 class="obs-heading">Which way you face</h2>
+      <div class="obs-prose">
+        <p>Longitude gives the sign. But two further things modify how that sign expresses — hemisphere and latitude. Both run simultaneously. Both are independent. Both are required for an accurate reading.</p>
+      </div>
+
+      <div class="hemisphere-grid">
+        <div class="hemisphere-card south">
+          <div class="hemi-label south">Southern Hemisphere</div>
+          <h3 class="hemi-title">Facing the galactic centre</h3>
+          <div class="hemi-body">The southern hemisphere faces the centre of the Milky Way. Home is visible. The orientation is inward, toward source. Whatever the sign, the expression carries an inward, home-facing quality. Australia, southern Africa, and South America — in completely different sign zones — share certain qualities that northern cultures in the same zones do not. The inward, land-connected quality is not the sign. It is the hemisphere modifier running underneath all of them.</div>
+        </div>
+        <div class="hemisphere-card north">
+          <div class="hemi-label north">Northern Hemisphere</div>
+          <h3 class="hemi-title">Facing outward into the void</h3>
+          <div class="hemi-body">The northern hemisphere faces away from the galactic centre — outward into the void, exploratory, expansive. Whatever the sign, the expression carries an outward, away-facing quality. This is not metaphor. It is literally true in terms of where each hemisphere points in space. And it expresses consistently in the cultures that live within each. The empires, the explorations, the outward-reaching projects of the last two millennia have overwhelmingly come from the north. The orientation is written into the sky above them.</div>
+        </div>
+      </div>
+
+      <div class="obs-prose" style="margin-top: 2rem;">
+        <p>Latitude adds a further refinement. At the equator you are equidistant from both orientations — the inward pull of the galactic centre and the outward pull of the void. Neither dominates. The signals compete. The result is maximum diffraction: vivid, sensory, richly diverse, the competing orientations generating creative tension rather than singular drive. As you move toward either pole the orientation clarifies. The competing signal fades. Focus becomes more natural. The poles are zones of maximum resolution. Between them the signal shifts continuously.</p>
+        <p>America and Canada occupy the same sign zones but different latitudes. Canada, further from the equator, expresses those signs with more focus and resolution. America, spanning a wider latitude range, produces more internal diversity, more competing directions, more simultaneous noise. The same pattern appears within America itself — the northern states carry a different quality from the southern ones. Not because of different signs, but because latitude is doing visible work.</p>
+      </div>
+    </section>
+
+  </div><!-- end obs-body -->
+
+  <!-- GREAT YEAR -->
+  <section class="great-year-section">
+    <div class="great-year-inner">
+      <p class="gy-eyebrow">A larger wheel · The Great Year</p>
+      <h2 class="gy-heading">The ages of the world</h2>
+      <div class="gy-prose">
+        <p>The full precession cycle — approximately twenty-six thousand years — provides the scale of time. Each sign receives roughly two thousand one hundred and sixty years before the age moves on. The ages move forward through the wheel in the natural direction of travel. Precession provides the clock. Time itself travels forward.</p>
+        <p>Every culture on every sign zone carries its natural character — but the age presses on all of them simultaneously, distorting some, amplifying others, creating the specific friction between what a place is and what the age demands of it. <strong>The last two thousand years have been the Gemini age: the age of duality, of the Word, of communication as power, of truth split into two competing claims and wielded as a weapon.</strong> Every sign on the planet was forced to express itself through that Gemininan filter.</p>
+        <p>The age is ending. The larger wheel has moved. What follows is already visible in the world.</p>
+      </div>
+
+      <div class="gy-ages">
+        <div class="age-card">
+          <div class="age-label">The age that is ending</div>
+          <div class="age-name">The Gemini Age</div>
+          <div class="age-body">Two thousand years of duality, of the Word as weapon, of communication as power, of expansion and empire and the connecting of every part of the Earth to every other. The age that drove globalisation, built the largest empires in history, spread ideas across every border. The age that borrowed from Sagittarius without crediting it, assaulted Scorpio's interior, and turned Aquarius's revolutionary energy toward domination. Its structures are still standing. Its habits of mind still run in the grooves they cut. But the wheel has moved.</div>
+        </div>
+        <div class="age-card current">
+          <div class="age-label">The age that is arriving</div>
+          <div class="age-name">The Cancer Age</div>
+          <div class="age-body">Home. The local. The protected circle. The tribe over the globe. The Cancer age wants rootedness, belonging, the fierce protection of what is ours. The turn is already visible everywhere — the retreat from globalisation, the return to borders, the resurgence of local identity, the exhaustion with constant outward movement. This is not failure. The age is simply turning. Every sign on every zone will find a new relationship to what the age demands. What Libra does with a Cancer age — how it holds its gift for relation in a world pulling hard toward the group — is the question this zone has only just begun to answer.</div>
+        </div>
+      </div>
+
+      <div class="gy-prose">
+        <p>The geographical evidence for the ages is the same evidence as for the zones, operating at a different timescale. The Sagittarian zone produced the philosophical and mathematical traditions that the Gemini age needed — and took without acknowledgment. The Scorpio zone produced the three faiths that the Gemini age turned into a communication system for its own purposes. The Libra zone produced the legal and philosophical frameworks the Gemini age exported as universal principles while distorting their source. <strong>The age does not change the land. It changes what the land's energy is pointed at.</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING STATEMENT -->
+  <section class="closing-statement">
+    <div class="closing-statement-inner">
+      <p class="statement-text">ClarityMap is not a human framework that happens to use cosmic geometry. It is <strong>a cosmic framework</strong> that becomes readable at exactly the level of complexity humans occupy. We did not invent the wheel. We are simply far enough from the centre to see it.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">ClarityMap</div>
+      <p class="footer-copy">A geometric model of the zodiac derived from first principles</p>
+    </div>
+  </footer>
+
+</body>
+</html>

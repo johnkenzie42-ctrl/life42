@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ClarityMap — The Wheel Beneath Your Feet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf8f4;
+      --ink: #1a1814;
+      --gold: #c9a84c;
+      --gold-light: #e8d4a0;
+      --muted: #7a746a;
+      --soft: #f0ece4;
+      --border: #e2ddd6;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+    /* ── CANVAS ── */
+    #fractal-bg {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0; opacity: 0.045; pointer-events: none;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 3rem;
+      background: rgba(250,248,244,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 300; letter-spacing: 0.14em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+    .nav-logo span { color: var(--gold); margin: 0 0.3rem; }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center; padding: 9rem 2rem 6rem;
+    }
+    .hero-eyebrow { font-size: 0.68rem; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); margin-bottom: 2rem; }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.2rem, 9vw, 7rem);
+      font-weight: 300; line-height: 1.0;
+      letter-spacing: 0.02em; color: var(--ink);
+      margin-bottom: 0.5rem;
+    }
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 3vw, 1.55rem);
+      font-weight: 300; font-style: italic;
+      color: var(--gold); letter-spacing: 0.05em;
+      margin-bottom: 2.8rem;
+    }
+    .hero-description {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+      font-weight: 300; font-style: italic;
+      color: var(--muted); max-width: 560px;
+      line-height: 1.85; margin-bottom: 3.2rem;
+    }
+    .hero-cta-group { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      display: inline-block; padding: 0.9rem 2.4rem;
+      font-size: 0.75rem; letter-spacing: 0.18em;
+      text-transform: uppercase; text-decoration: none;
+      transition: all 0.25s;
+    }
+    .btn-primary { background: var(--ink); color: var(--cream); border: 1px solid var(--ink); }
+    .btn-primary:hover { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+    .btn-outline { border: 1px solid var(--border); color: var(--muted); }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      color: var(--muted); font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      animation: fadeFloat 2.5s ease-in-out infinite;
+    }
+    .scroll-hint::after { content: ''; display: block; width: 1px; height: 36px; background: var(--border); }
+    @keyframes fadeFloat {
+      0%, 100% { opacity: 0.4; transform: translateX(-50%) translateY(0); }
+      50% { opacity: 1; transform: translateX(-50%) translateY(4px); }
+    }
+
+    /* ── ORIGIN QUESTION ── */
+    .origin-section {
+      position: relative; z-index: 1;
+      max-width: 760px; margin: 0 auto;
+      padding: 7rem 2rem 6rem;
+    }
+    .origin-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 300; color: var(--ink); line-height: 1.1;
+      margin-bottom: 3rem;
+    }
+    .origin-subheading {
+      font-size: 0.63rem; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.2rem;
+    }
+    .origin-prose p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      font-weight: 300; line-height: 1.9;
+      color: var(--muted); margin-bottom: 1.3rem;
+    }
+    .origin-prose p:last-child { margin-bottom: 0; }
+    .origin-prose strong { color: var(--ink); font-weight: 400; }
+
+    /* ── FOUNDING STATEMENTS ── */
+    .founding {
+      position: relative; z-index: 1;
+      background: var(--ink); padding: 6rem 2rem;
+    }
+    .founding-inner { max-width: 760px; margin: 0 auto; }
+    .founding-eyebrow { font-size: 0.63rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 2.5rem; opacity: 0.8; }
+    .founding-list { display: flex; flex-direction: column; gap: 0; }
+    .founding-item {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2.4vw, 1.3rem);
+      font-weight: 300; font-style: italic;
+      color: rgba(250,248,244,0.75);
+      line-height: 1.6; padding: 1.1rem 0;
+      border-bottom: 1px solid rgba(250,248,244,0.07);
+    }
+    .founding-item:last-child { border-bottom: none; }
+
+    /* ── WHAT IT IS ── */
+    .what-section {
+      position: relative; z-index: 1;
+      padding: 7rem 2rem; max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start;
+    }
+    @media (max-width: 768px) { .what-section { grid-template-columns: 1fr; gap: 3rem; } }
+
+    .what-left h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 300; line-height: 1.15; color: var(--ink);
+      margin-bottom: 1.8rem;
+    }
+    .what-left h2 em { font-style: italic; color: var(--gold); }
+    .what-left p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      font-weight: 300; color: var(--muted); line-height: 1.9; margin-bottom: 1.2rem;
+    }
+    .what-right { padding-top: 0.5rem; }
+    .pillar { padding: 1.6rem 0; border-bottom: 1px solid var(--border); }
+    .pillar:first-child { border-top: 1px solid var(--border); }
+    .pillar-num { font-size: 0.63rem; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; margin-bottom: 0.4rem; }
+    .pillar h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 400; color: var(--ink); margin-bottom: 0.35rem; }
+    .pillar p { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+
+    /* ── RULE ── */
+    .rule {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 1.5rem;
+      padding: 0 3rem; max-width: 900px; margin: 0 auto;
+    }
+    .rule::before, .rule::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .rule-glyph { color: var(--gold-light); font-size: 0.9rem; letter-spacing: 0.4em; }
+
+    /* ── READING SECTION ── */
+    .reading-section {
+      position: relative; z-index: 1;
+      padding: 7rem 2rem; text-align: center;
+    }
+    .reading-inner { max-width: 680px; margin: 0 auto; }
+    .reading-eyebrow { font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; }
+    .reading-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 300; color: var(--ink); line-height: 1.1;
+      margin-bottom: 2rem;
+    }
+    .reading-desc {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2.2vw, 1.2rem);
+      font-weight: 300; font-style: italic; color: var(--muted);
+      line-height: 1.85; margin-bottom: 3rem;
+    }
+    .reading-price {
+      display: inline-flex; flex-direction: column; align-items: center;
+      gap: 0.3rem; margin-bottom: 2.5rem;
+    }
+    .price-amount {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 300; color: var(--ink); line-height: 1;
+    }
+    .price-note { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .reading-privacy {
+      margin-top: 2rem;
+      font-size: 0.78rem; color: var(--muted); line-height: 1.7;
+      letter-spacing: 0.02em;
+    }
+    .reading-privacy strong { color: var(--ink); font-weight: 500; }
+
+    /* ── CHARITY STRIP ── */
+    .charity-strip {
+      position: relative; z-index: 1;
+      background: var(--ink); padding: 4rem 2rem;
+      text-align: center;
+    }
+    .charity-inner { max-width: 660px; margin: 0 auto; }
+    .charity-eyebrow { font-size: 0.63rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem; opacity: 0.8; }
+    .charity-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      font-weight: 300; color: var(--cream);
+      margin-bottom: 1.5rem; line-height: 1.2;
+    }
+    .charity-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      font-weight: 300; line-height: 1.85;
+      color: rgba(250,248,244,0.65);
+    }
+    .charity-body strong { color: var(--gold); font-weight: 400; }
+
+    /* ── EXPLORE ── */
+    .explore-section {
+      position: relative; z-index: 1;
+      padding: 7rem 2rem; text-align: center;
+    }
+    .explore-label { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.7rem; }
+    .explore-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 300; color: var(--ink); margin-bottom: 3.5rem;
+    }
+    .explore-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem; max-width: 1040px; margin: 0 auto;
+    }
+    .explore-card {
+      background: #fff; border: 1px solid var(--border);
+      padding: 2.5rem 2rem; text-decoration: none;
+      text-align: left; transition: border-color 0.2s, transform 0.2s; display: block;
+    }
+    .explore-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .card-icon { font-size: 1.6rem; margin-bottom: 1.2rem; display: block; }
+    .card-tag { font-size: 0.63rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+    .card-title { font-family: 'Cormorant Garamond', serif; font-size: 1.25rem; font-weight: 400; color: var(--ink); margin-bottom: 0.7rem; line-height: 1.3; }
+    .card-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.75; }
+    .card-link { display: inline-block; margin-top: 1.2rem; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 2.2rem 3rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.8rem;
+      background: var(--ink);
+    }
+    footer p { font-size: 0.73rem; color: rgba(250,248,244,0.3); letter-spacing: 0.05em; }
+    footer a { color: var(--gold); text-decoration: none; }
+
+    @media (max-width: 768px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="fractal-bg"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">ClarityMap</a>
+  <ul class="nav-links">
+    <li><a href="zodiac.html">The Model</a></li>
+    <li><a href="how-it-works.html">How It Works</a></li>
+    <li><a href="observations.html">Observations</a></li>
+    <li><a href="about.html">The Traveller</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">ἀλήθεια · unconcealment · truth as the act of bringing what is hidden into the open</p>
+  <h1 class="hero-title">ClarityMap</h1>
+  <p class="hero-subtitle">The Wheel Beneath Your Feet</p>
+  <p class="hero-description">A geometric model of the human journey — derived from first principles, verified across sixty-three countries, thirty years, and every domain it has been applied to. The structure was always there. This is the map.</p>
+  <div class="hero-cta-group">
+    <a href="#reading" class="btn btn-primary">Get Your Reading</a>
+    <a href="zodiac.html" class="btn btn-outline">Explore the Model</a>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- ORIGIN QUESTION -->
+<section class="origin-section">
+  <h2 class="origin-heading">Life, the Universe and Everything</h2>
+  <p class="origin-subheading">The Question</p>
+  <div class="origin-prose">
+    <p>In 1979 Douglas Adams published <em>The Hitchhiker's Guide to the Galaxy</em>. In it, a vast supercomputer spends seven and a half million years calculating the answer to the ultimate question of life, the universe, and everything. The answer is 42.</p>
+    <p>Adams intended it as a joke. The point was that we didn't know the question. But the number lodged. And for at least one mechanical engineer reading that paperback, it became a serious proposition. Not the joke — the question underneath the joke. <strong>What actually is the answer? Is there a structure to life, the universe, and everything that could be found, mapped, and verified?</strong></p>
+    <p>That question is where ClarityMap begins.</p>
+  </div>
+</section>
+
+<!-- FOUNDING STATEMENTS -->
+<section class="founding">
+  <div class="founding-inner">
+    <p class="founding-eyebrow">The founding statements</p>
+    <div class="founding-list">
+      <p class="founding-item">The purpose of this framework is acceptance through accurate seeing.</p>
+      <p class="founding-item">Being human is a gift at every stage.</p>
+      <p class="founding-item">Everyone is doing the best they can from exactly where they are.</p>
+      <p class="founding-item">There is no good and evil in the world. There are coherent people and confused people.</p>
+      <p class="founding-item">Confusion is not a moral failing — it is simply a position on the wheel. With clarity, the same energy that produces the pathology produces the gift.</p>
+      <p class="founding-item">You cannot change another person. The attempt only causes pain. The work is always accurate seeing — of yourself, and of them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT IT IS -->
+<section class="what-section">
+  <div class="what-left">
+    <h2>A fractal model of<br/><em>cyclical systems</em></h2>
+    <p>ClarityMap is a cross-sectional representation of a toroidal spiral — the same geometry that appears in magnetic fields, fluid dynamics, the structure of atoms, and the path the solar system traces through the galaxy. It is not a metaphor. It is the literal shape of where we are.</p>
+    <p>Its primary application is to human life. The twelve segments of the wheel correspond to twelve fundamental stages in the process of becoming fully human. Each stage is complete in itself. A person near the end of the journey is no better than someone at the beginning. They have simply been travelling longer.</p>
+    <p>The same pattern and logic applies at every scale — from the development of an individual to the character of a culture, from the arc of a civilisation to the geometry of the Earth itself.</p>
+  </div>
+  <div class="what-right">
+    <div class="pillar">
+      <p class="pillar-num">I</p>
+      <h3>Derived from first principles</h3>
+      <p>The model begins with a circle. Every element that follows is a logical consequence of the geometry — not inherited from tradition, not adjusted to fit expectation.</p>
+    </div>
+    <div class="pillar">
+      <p class="pillar-num">II</p>
+      <h3>Verified by observation</h3>
+      <p>The structure was tested across sixty-three countries, eighteen months in nursing homes, reef ecosystems, fluid dynamics, and hundreds of individual readings — blind. The same geometry appeared everywhere it was looked for.</p>
+    </div>
+    <div class="pillar">
+      <p class="pillar-num">III</p>
+      <h3>Deterministic but not predictive</h3>
+      <p>The chart describes the instrument, not what the musician plays. The person remains free. Structure and freedom are not opposites — structure is the ground freedom stands on.</p>
+    </div>
+    <div class="pillar">
+      <p class="pillar-num">IV</p>
+      <h3>Acceptance through accurate seeing</h3>
+      <p>When a person sees their own architecture clearly and without judgement, the energy that was going into defence and shame becomes available. Not because anything has changed — because something has been accurately seen for the first time.</p>
+    </div>
+  </div>
+</section>
+
+<div class="rule"><span class="rule-glyph">✦</span></div>
+
+<!-- READING SECTION -->
+<section class="reading-section" id="reading">
+  <div class="reading-inner">
+    <p class="reading-eyebrow">Personal reading</p>
+    <h2 class="reading-title">Your place on the wheel</h2>
+    <p class="reading-desc">A personal ClarityMap reading takes your birth date and location and returns your World Sign — the place you come from — and your Identity, the stage of the journey you are currently navigating. It describes your architecture: how your energy is structured, where it concentrates, where it flows freely and where it meets resistance.</p>
+    <div class="reading-price">
+      <span class="price-amount">Free</span>
+      <span class="price-note">yours to keep · no account required</span>
+    </div>
+    <a href="reading.html" class="btn btn-primary">Begin Your Reading</a>
+    <p class="reading-privacy">Your reading is computed privately and never stored. <strong>No record of your data is kept anywhere.</strong> The reading arrives, and that is the end of it — between you and what you are looking at.</p>
+  </div>
+</section>
+
+<!-- CHARITY STRIP -->
+<section class="charity-strip">
+  <div class="charity-inner">
+    <p class="charity-eyebrow">Readings are free · shelter is not</p>
+    <h2 class="charity-heading">If it was useful, consider<br/>donating to Habitat for Humanity</h2>
+    <p class="charity-body">The person who built this model has been homeless. Shelter is not abstract. If your reading gave you something, consider giving something back — a donation to <strong><a href="https://www.habitatforhumanity.org.au/donate" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;">Habitat for Humanity Australia</a></strong> goes directly to building and repairing homes for people who need them.</p>
+  </div>
+</section>
+
+<div class="rule" style="position:relative;z-index:1;"><span class="rule-glyph">✦ ✦ ✦</span></div>
+
+<!-- EXPLORE -->
+<section class="explore-section" id="explore">
+  <p class="explore-label">Go Deeper</p>
+  <h2 class="explore-title">Explore the Project</h2>
+  <div class="explore-grid">
+
+    <a class="explore-card" href="zodiac.html">
+      <span class="card-icon">✦</span>
+      <p class="card-tag">The Model</p>
+      <h3 class="card-title">The Zodiac</h3>
+      <p class="card-desc">The twelve signs as a geometric model derived from first principles — what each position on the wheel actually means, and why.</p>
+      <span class="card-link">Explore →</span>
+    </a>
+
+    <a class="explore-card" href="perspective.html">
+      <span class="card-icon">◎</span>
+      <p class="card-tag">Foundation</p>
+      <h3 class="card-title">Perspective</h3>
+      <p class="card-desc">The structure behind the model — the torus, the fractal, the spiral. The zodiac as a cross-section of a larger geometry that does not stop at the human scale.</p>
+      <span class="card-link">Read →</span>
+    </a>
+
+    <a class="explore-card" href="observations.html">
+      <span class="card-icon">◈</span>
+      <p class="card-tag">Verification</p>
+      <h3 class="card-title">Observations</h3>
+      <p class="card-desc">The wheel on the Earth — twelve sign zones mapped by longitude, with the cultural and geographical evidence that the geometry is real. Including: why Ukraine will always be a divided country.</p>
+      <span class="card-link">Read →</span>
+    </a>
+
+    <a class="explore-card" href="about.html">
+      <span class="card-icon">⊛</span>
+      <p class="card-tag">The Source</p>
+      <h3 class="card-title">The Traveller</h3>
+      <p class="card-desc">The reading of the person who built ClarityMap — through the same framework used to build it. Pisces origin, Cancer identity, Neptune ruling the mind.</p>
+      <span class="card-link">Read →</span>
+    </a>
+
+    <a class="explore-card" href="how-it-works.html">
+      <span class="card-icon">◱</span>
+      <p class="card-tag">The Reading</p>
+      <h3 class="card-title">How It Works</h3>
+      <p class="card-desc">The five axes explained — what each one reads, what information it requires, and what you will receive. Everything you need to know before getting your reading.</p>
+      <span class="card-link">Read →</span>
+    </a>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 ClarityMap</p>
+  <p>Readings free · <a href="https://www.habitatforhumanity.org.au/donate" target="_blank">Donate to Habitat for Humanity Australia</a> · <a href="about.html">The Traveller</a></p>
+</footer>
+
+<!-- Background geometry -->
+<script>
+  const canvas = document.getElementById('fractal-bg');
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; draw(); }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = '#8a7a5a'; ctx.lineWidth = 0.5;
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    for (let r = 80; r < Math.max(canvas.width, canvas.height) * 0.75; r += 110) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * 1600, cy + Math.sin(a) * 1600); ctx.stroke();
+    }
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) {
+      const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+      ctx.lineTo(cx + Math.cos(a) * 55, cy + Math.sin(a) * 55);
+    }
+    ctx.stroke();
+  }
+  window.addEventListener('resize', resize); resize();
+</script>
+
+</body>
+</html>

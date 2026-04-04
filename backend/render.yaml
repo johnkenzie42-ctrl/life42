@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: aletheia-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn api:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false           # enter value in Render dashboard
+      - key: STRIPE_SECRET_KEY
+        sync: false           # enter value in Render dashboard
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false           # enter value in Render dashboard
+      - key: ALLOWED_ORIGIN
+        sync: false           # enter your website URL e.g. https://aletheia.netlify.app
+      - key: SKIP_PAYMENT
+        value: "0"            # set to "1" for local testing without Stripe
+    healthCheckPath: /health

@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get Your Reading — ClarityMap</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:  #f8f5ee;
+      --ink:    #1a1a18;
+      --gold:   #b89a5a;
+      --muted:  #6b6b60;
+      --border: #d8d3c8;
+      --dark:   #111110;
+      --error:  #c0392b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--cream);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--dark);
+      color: var(--cream);
+      text-align: center;
+      padding: 5rem 2rem 4rem;
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+    }
+    .hero p {
+      color: rgba(248,245,238,0.65);
+      font-size: 1rem;
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+    .gold { color: var(--gold); }
+
+    /* ── PRIVACY NOTE ── */
+    .privacy-bar {
+      background: #1e1e1c;
+      color: rgba(248,245,238,0.5);
+      text-align: center;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      padding: 0.75rem 2rem;
+    }
+
+    /* ── MAIN FORM SECTION ── */
+    .form-section {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 4rem 2rem 6rem;
+    }
+
+    .step {
+      margin-bottom: 3rem;
+    }
+    .step-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .step h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      margin-bottom: 1.5rem;
+    }
+    .step-divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 3rem;
+    }
+
+    /* Field rows */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      margin-bottom: 1.2rem;
+    }
+    .field-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    label {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    input[type="number"], input[type="text"], select {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: white;
+      color: var(--ink);
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    input.error-field { border-color: var(--error); }
+
+    /* ── MAP PICKER ── */
+    .map-wrap {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: crosshair;
+      background: #1a3a5c;
+      margin-bottom: 1rem;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+    }
+    .map-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+      user-select: none;
+    }
+    .map-crosshair {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: none;
+    }
+    .map-crosshair::before,
+    .map-crosshair::after {
+      content: '';
+      position: absolute;
+      background: var(--gold);
+    }
+    .map-crosshair::before {
+      width: 2px; height: 100%;
+      left: 50%; transform: translateX(-50%);
+    }
+    .map-crosshair::after {
+      height: 2px; width: 100%;
+      top: 50%; transform: translateY(-50%);
+    }
+    .map-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: none;
+      box-shadow: 0 0 0 3px rgba(184,154,90,0.3);
+    }
+    .map-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: -0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .coords-display {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .coord-box {
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: #f2efe8;
+    }
+    .coord-box span {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+    .coord-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      color: var(--ink);
+    }
+
+    /* ── TZ ROW ── */
+    .tz-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .tz-row input[type="number"] { width: 90px; }
+
+    /* ── PAYMENT SECTION ── */
+    .payment-box {
+      background: var(--dark);
+      color: var(--cream);
+      border-radius: 6px;
+      padding: 2.5rem;
+      text-align: center;
+    }
+    .payment-box h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 300;
+      margin-bottom: 0.5rem;
+    }
+    .payment-box .price {
+      font-size: 2.4rem;
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--gold);
+      margin: 0.5rem 0 1rem;
+    }
+    .payment-box p {
+      color: rgba(248,245,238,0.55);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      max-width: 420px;
+      margin: 0 auto 2rem;
+    }
+    .pay-btn {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--dark);
+      border: none;
+      padding: 1rem 3rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: opacity 0.2s;
+    }
+    .pay-btn:hover { opacity: 0.85; }
+    .pay-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .charity-note {
+      margin-top: 1.2rem;
+      font-size: 0.75rem;
+      color: rgba(248,245,238,0.35);
+    }
+    .charity-note a {
+      color: rgba(248,245,238,0.5);
+    }
+
+    /* ── ERROR ── */
+    #error-msg {
+      display: none;
+      background: #fdf0ef;
+      border: 1px solid #e8c0bc;
+      border-radius: 4px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 2rem;
+      color: var(--error);
+      font-size: 0.88rem;
+    }
+
+    /* ── SPINNER ── */
+    .spinner {
+      display: none;
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+    }
+    .spinner::after {
+      content: '';
+      display: inline-block;
+      width: 32px; height: 32px;
+      border: 3px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 640px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { gap: 1.2rem; }
+      .form-section { padding: 2.5rem 1.2rem 4rem; }
+      .field-row, .field-row.three { grid-template-columns: 1fr; }
+      .coords-display { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html">CLARITYMAP</a>
+  <ul class="nav-links">
+    <li><a href="zodiac.html">The Model</a></li>
+    <li><a href="observations.html">Observations</a></li>
+    <li><a href="about.html">The Traveller</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <h1>Your <span class="gold">Personal Reading</span></h1>
+  <p>Enter your birth details and birth location. The reading is computed from planetary geometry and delivered directly to you.</p>
+</div>
+
+<div class="privacy-bar">
+  Your data is never stored. No record is kept anywhere. The reading is yours alone.
+</div>
+
+<div class="form-section">
+
+  <div id="error-msg"></div>
+
+  <!-- STEP 1: DATE & TIME -->
+  <div class="step">
+    <div class="step-label">Step 1</div>
+    <h2>Date and Time of Birth</h2>
+
+    <div class="field-row three">
+      <div class="field-group">
+        <label for="inp-year">Year</label>
+        <input type="number" id="inp-year" placeholder="1990" min="1900" max="2050">
+      </div>
+      <div class="field-group">
+        <label for="inp-month">Month</label>
+        <select id="inp-month">
+          <option value="">— select —</option>
+          <option value="1">January</option>
+          <option value="2">February</option>
+          <option value="3">March</option>
+          <option value="4">April</option>
+          <option value="5">May</option>
+          <option value="6">June</option>
+          <option value="7">July</option>
+          <option value="8">August</option>
+          <option value="9">September</option>
+          <option value="10">October</option>
+          <option value="11">November</option>
+          <option value="12">December</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="inp-day">Day</label>
+        <input type="number" id="inp-day" placeholder="15" min="1" max="31">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field-group">
+        <label for="inp-hour">Hour (0–23, local time)</label>
+        <input type="number" id="inp-hour" placeholder="14" min="0" max="23" value="12">
+      </div>
+      <div class="field-group">
+        <label for="inp-minute">Minute</label>
+        <input type="number" id="inp-minute" placeholder="30" min="0" max="59" value="0">
+      </div>
+    </div>
+
+    <p style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+      Enter your birth time in <strong>local clock time</strong> as it would have been recorded at your birth location.
+      If you don't know the time, leave it at 12:00 — the reading will be based on the day's geometry.
+    </p>
+  </div>
+
+  <div class="step-divider"></div>
+
+  <!-- STEP 2: LOCATION -->
+  <div class="step">
+    <div class="step-label">Step 2</div>
+    <h2>Place of Birth</h2>
+
+    <div class="map-wrap" id="map-wrap">
+      <img src="world_map.jpg" alt="World map — click your birth location" id="map-img">
+      <div class="map-crosshair" id="map-crosshair"></div>
+      <div class="map-dot" id="map-dot"></div>
+    </div>
+    <p class="map-hint">Click anywhere on the map to set your birth location.</p>
+
+    <div class="coords-display">
+      <div class="coord-box">
+        <span>Latitude</span>
+        <div class="coord-val" id="disp-lat">—</div>
+      </div>
+      <div class="coord-box">
+        <span>Longitude</span>
+        <div class="coord-val" id="disp-lon">—</div>
+      </div>
+    </div>
+
+    <div class="field-row" style="margin-top:1.4rem;">
+      <div class="field-group">
+        <label for="inp-country">Country of Birth</label>
+        <select id="inp-country" onchange="handleCountryChange()">
+          <option value="">— select country —</option>
+        </select>
+      </div>
+      <div class="field-group" id="state-group" style="display:none;">
+        <label for="inp-state" id="state-label">State / Region</label>
+        <select id="inp-state" onchange="handleStateChange()">
+          <option value="">— select region —</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="tz-row" style="margin-top:1.2rem;">
+      <label for="inp-tz" style="font-size:0.78rem;">UTC offset (standard time):</label>
+      <input type="number" id="inp-tz" placeholder="auto" step="0.25" min="-12" max="14">
+      <span style="font-size:0.78rem;" id="tz-hint">Set automatically from country / region above</span>
+    </div>
+    <p style="font-size:0.78rem;color:var(--muted);line-height:1.6;">
+      Standard (non-DST) offset. If your birth fell during daylight saving time, add 1 hour manually.
+    </p>
+  </div>
+
+  <div class="step-divider"></div>
+
+  <!-- STEP 3: GET READING -->
+  <div class="step">
+    <div class="step-label">Step 3</div>
+    <h2>Receive Your Reading</h2>
+
+    <div class="payment-box">
+      <h3>Your ClarityMap Reading</h3>
+      <div class="price" style="font-size:2rem;letter-spacing:0.06em;">Free</div>
+      <p>
+        A complete reading of your world sign, identity, personal architecture,
+        elevation, and developmental arc. Computed privately from your birth geometry.
+        Delivered immediately. Never stored.
+      </p>
+      <button class="pay-btn" id="pay-btn" onclick="handleRead()">
+        Get My Reading
+      </button>
+      <div class="charity-note">
+        If this reading is useful to you, consider <a href="https://www.habitatforhumanity.org.au/donate" target="_blank" rel="noopener">donating to Habitat for Humanity Australia</a>.
+      </div>
+    </div>
+  </div>
+
+  <div class="spinner" id="spinner">
+    <div></div>
+    <p style="margin-top:1rem;font-size:0.9rem;">Computing your reading&hellip;</p>
+  </div>
+
+</div><!-- /form-section -->
+
+<script>
+  // ── Config ────────────────────────────────────────────────────────────────
+  const API_BASE = 'https://aletheia-backend-s78i.onrender.com';
+
+  // ── Timezone data ─────────────────────────────────────────────────────────
+  // offset = single standard UTC offset for the whole country
+  // states = object of { "Region label": offset } for multi-zone countries
+  const TZ_DATA = {
+    "Afghanistan":              { offset: 4.5 },
+    "Albania":                  { offset: 1 },
+    "Algeria":                  { offset: 1 },
+    "Angola":                   { offset: 1 },
+    "Argentina":                { offset: -3 },
+    "Armenia":                  { offset: 4 },
+    "Australia": { states: {
+      "New South Wales":                    10,
+      "Victoria":                           10,
+      "Tasmania":                           10,
+      "Australian Capital Territory":       10,
+      "Queensland":                         10,
+      "South Australia":                    9.5,
+      "Northern Territory":                 9.5,
+      "Western Australia":                  8,
+    }},
+    "Austria":                  { offset: 1 },
+    "Azerbaijan":               { offset: 4 },
+    "Bahrain":                  { offset: 3 },
+    "Bangladesh":               { offset: 6 },
+    "Belarus":                  { offset: 3 },
+    "Belgium":                  { offset: 1 },
+    "Bolivia":                  { offset: -4 },
+    "Bosnia and Herzegovina":   { offset: 1 },
+    "Botswana":                 { offset: 2 },
+    "Brazil": { states: {
+      "Acre":                             -5,
+      "Amazonas / Mato Grosso / Rondônia / Roraima": -4,
+      "Most states — Brasília time":      -3,
+      "Fernando de Noronha":              -2,
+    }},
+    "Brunei":                   { offset: 8 },
+    "Bulgaria":                 { offset: 2 },
+    "Cambodia":                 { offset: 7 },
+    "Cameroon":                 { offset: 1 },
+    "Canada": { states: {
+      "Newfoundland and Labrador":         -3.5,
+      "Nova Scotia":                       -4,
+      "New Brunswick":                     -4,
+      "Prince Edward Island":              -4,
+      "Quebec":                            -5,
+      "Ontario (east — Toronto, Ottawa)":  -5,
+      "Ontario (west — Thunder Bay area)": -6,
+      "Manitoba":                          -6,
+      "Saskatchewan":                      -6,
+      "Alberta":                           -7,
+      "British Columbia":                  -8,
+      "Yukon":                             -7,
+      "Northwest Territories":             -7,
+      "Nunavut (east)":                    -5,
+      "Nunavut (central)":                 -6,
+      "Nunavut (west)":                    -7,
+    }},
+    "Chile": { states: {
+      "Mainland":       -4,
+      "Easter Island":  -6,
+    }},
+    "China":                    { offset: 8 },
+    "Colombia":                 { offset: -5 },
+    "Congo (DRC)": { states: {
+      "West — Kinshasa": 1,
+      "East — Lubumbashi": 2,
+    }},
+    "Costa Rica":               { offset: -6 },
+    "Croatia":                  { offset: 1 },
+    "Cuba":                     { offset: -5 },
+    "Cyprus":                   { offset: 2 },
+    "Czech Republic":           { offset: 1 },
+    "Denmark":                  { offset: 1 },
+    "Ecuador": { states: {
+      "Mainland":          -5,
+      "Galápagos Islands": -6,
+    }},
+    "Egypt":                    { offset: 2 },
+    "Estonia":                  { offset: 2 },
+    "Ethiopia":                 { offset: 3 },
+    "Finland":                  { offset: 2 },
+    "France":                   { offset: 1 },
+    "Georgia":                  { offset: 4 },
+    "Germany":                  { offset: 1 },
+    "Ghana":                    { offset: 0 },
+    "Greece":                   { offset: 2 },
+    "Guatemala":                { offset: -6 },
+    "Honduras":                 { offset: -6 },
+    "Hong Kong":                { offset: 8 },
+    "Hungary":                  { offset: 1 },
+    "Iceland":                  { offset: 0 },
+    "India":                    { offset: 5.5 },
+    "Indonesia": { states: {
+      "Western (WIB) — Java, Sumatra, West/Central Kalimantan": 7,
+      "Central (WITA) — Bali, Sulawesi, East/South Kalimantan": 8,
+      "Eastern (WIT) — Maluku, Papua":                          9,
+    }},
+    "Iran":                     { offset: 3.5 },
+    "Iraq":                     { offset: 3 },
+    "Ireland":                  { offset: 0 },
+    "Israel":                   { offset: 2 },
+    "Italy":                    { offset: 1 },
+    "Jamaica":                  { offset: -5 },
+    "Japan":                    { offset: 9 },
+    "Jordan":                   { offset: 2 },
+    "Kazakhstan": { states: {
+      "West — Aktobe, Atyrau, Mangystau, West Kazakhstan": 5,
+      "East — Almaty, Astana, and most regions":           6,
+    }},
+    "Kenya":                    { offset: 3 },
+    "Kiribati": { states: {
+      "Gilbert Islands":  12,
+      "Phoenix Islands":  13,
+      "Line Islands":     14,
+    }},
+    "Kuwait":                   { offset: 3 },
+    "Kyrgyzstan":               { offset: 6 },
+    "Laos":                     { offset: 7 },
+    "Latvia":                   { offset: 2 },
+    "Lebanon":                  { offset: 2 },
+    "Libya":                    { offset: 2 },
+    "Lithuania":                { offset: 2 },
+    "Luxembourg":               { offset: 1 },
+    "Macau":                    { offset: 8 },
+    "Malaysia":                 { offset: 8 },
+    "Maldives":                 { offset: 5 },
+    "Malta":                    { offset: 1 },
+    "Mauritius":                { offset: 4 },
+    "Mexico": { states: {
+      "Central — Mexico City, Guadalajara, Monterrey": -6,
+      "Northwest — Chihuahua, Sinaloa, Sonora, Nayarit, Baja California Sur": -7,
+      "Baja California Norte":                         -8,
+      "Southeast — Quintana Roo":                      -5,
+    }},
+    "Moldova":                  { offset: 2 },
+    "Mongolia": { states: {
+      "Most of Mongolia":                 8,
+      "Western — Bayan-Ölgii, Uvs, Khovd": 7,
+    }},
+    "Morocco":                  { offset: 1 },
+    "Mozambique":               { offset: 2 },
+    "Myanmar":                  { offset: 6.5 },
+    "Namibia":                  { offset: 2 },
+    "Nepal":                    { offset: 5.75 },
+    "Netherlands":              { offset: 1 },
+    "New Zealand": { states: {
+      "Main Islands":    12,
+      "Chatham Islands": 12.75,
+    }},
+    "Nicaragua":                { offset: -6 },
+    "Nigeria":                  { offset: 1 },
+    "North Korea":              { offset: 9 },
+    "North Macedonia":          { offset: 1 },
+    "Norway":                   { offset: 1 },
+    "Oman":                     { offset: 4 },
+    "Pakistan":                 { offset: 5 },
+    "Panama":                   { offset: -5 },
+    "Papua New Guinea":         { offset: 10 },
+    "Paraguay":                 { offset: -4 },
+    "Peru":                     { offset: -5 },
+    "Philippines":              { offset: 8 },
+    "Poland":                   { offset: 1 },
+    "Portugal": { states: {
+      "Mainland":  0,
+      "Madeira":   0,
+      "Azores":   -1,
+    }},
+    "Qatar":                    { offset: 3 },
+    "Romania":                  { offset: 2 },
+    "Russia": { states: {
+      "Kaliningrad (UTC+2)":                          2,
+      "Moscow, St Petersburg, Volgograd (UTC+3)":     3,
+      "Samara, Udmurtia (UTC+4)":                     4,
+      "Yekaterinburg (UTC+5)":                        5,
+      "Omsk (UTC+6)":                                 6,
+      "Novosibirsk, Krasnoyarsk (UTC+7)":             7,
+      "Irkutsk (UTC+8)":                              8,
+      "Yakutsk (UTC+9)":                              9,
+      "Vladivostok (UTC+10)":                         10,
+      "Magadan, Sakhalin (UTC+11)":                   11,
+      "Kamchatka, Chukotka (UTC+12)":                 12,
+    }},
+    "Saudi Arabia":             { offset: 3 },
+    "Senegal":                  { offset: 0 },
+    "Serbia":                   { offset: 1 },
+    "Singapore":                { offset: 8 },
+    "Slovakia":                 { offset: 1 },
+    "Slovenia":                 { offset: 1 },
+    "South Africa":             { offset: 2 },
+    "South Korea":              { offset: 9 },
+    "Spain": { states: {
+      "Mainland and Balearic Islands": 1,
+      "Canary Islands":                0,
+    }},
+    "Sri Lanka":                { offset: 5.5 },
+    "Sudan":                    { offset: 3 },
+    "Sweden":                   { offset: 1 },
+    "Switzerland":              { offset: 1 },
+    "Syria":                    { offset: 2 },
+    "Taiwan":                   { offset: 8 },
+    "Tajikistan":               { offset: 5 },
+    "Tanzania":                 { offset: 3 },
+    "Thailand":                 { offset: 7 },
+    "Timor-Leste":              { offset: 9 },
+    "Tunisia":                  { offset: 1 },
+    "Turkey":                   { offset: 3 },
+    "Turkmenistan":             { offset: 5 },
+    "Uganda":                   { offset: 3 },
+    "Ukraine":                  { offset: 2 },
+    "United Arab Emirates":     { offset: 4 },
+    "United Kingdom":           { offset: 0 },
+    "United States": { states: {
+      "Eastern — NY, FL, GA, PA, OH, NC, etc.":      -5,
+      "Central — IL, TX, TN, MN, LA, etc.":          -6,
+      "Mountain — CO, MT, WY, NM, UT, ID":           -7,
+      "Arizona (Mountain, no DST)":                  -7,
+      "Pacific — CA, WA, OR, NV":                    -8,
+      "Alaska":                                      -9,
+      "Hawaii":                                      -10,
+      "Puerto Rico / US Virgin Islands":             -4,
+      "Guam / Northern Mariana Islands":             10,
+      "American Samoa":                              -11,
+    }},
+    "Uruguay":                  { offset: -3 },
+    "Uzbekistan":               { offset: 5 },
+    "Venezuela":                { offset: -4 },
+    "Vietnam":                  { offset: 7 },
+    "Yemen":                    { offset: 3 },
+    "Zambia":                   { offset: 2 },
+    "Zimbabwe":                 { offset: 2 },
+  };
+
+  // Populate country dropdown on load
+  (function populateCountries() {
+    const sel = document.getElementById('inp-country');
+    Object.keys(TZ_DATA).sort().forEach(country => {
+      const opt = document.createElement('option');
+      opt.value = country;
+      opt.textContent = country;
+      sel.appendChild(opt);
+    });
+  })();
+
+  function handleCountryChange() {
+    const country = document.getElementById('inp-country').value;
+    const stateGroup = document.getElementById('state-group');
+    const stateSel   = document.getElementById('inp-state');
+    const tzInput    = document.getElementById('inp-tz');
+    const tzHint     = document.getElementById('tz-hint');
+
+    // Reset state dropdown
+    stateSel.innerHTML = '<option value="">— select region —</option>';
+    stateGroup.style.display = 'none';
+    tzInput.value = '';
+
+    if (!country) return;
+
+    const data = TZ_DATA[country];
+    if (!data) return;
+
+    if (data.states) {
+      // Multi-zone: show state picker
+      stateGroup.style.display = 'flex';
+      Object.entries(data.states).forEach(([region, offset]) => {
+        const opt = document.createElement('option');
+        opt.value = offset;
+        opt.textContent = region;
+        stateSel.appendChild(opt);
+      });
+      tzHint.textContent = 'Select a region to set the offset';
+    } else {
+      // Single zone: set directly
+      tzInput.value = data.offset;
+      const sign = data.offset >= 0 ? '+' : '';
+      tzHint.textContent = `UTC${sign}${data.offset} — set from ${country}`;
+    }
+  }
+
+  function handleStateChange() {
+    const val     = document.getElementById('inp-state').value;
+    const country = document.getElementById('inp-country').value;
+    const tzInput = document.getElementById('inp-tz');
+    const tzHint  = document.getElementById('tz-hint');
+    if (!val) return;
+    const offset = parseFloat(val);
+    tzInput.value = offset;
+    const sign = offset >= 0 ? '+' : '';
+    tzHint.textContent = `UTC${sign}${offset} — set from ${country} region`;
+  }
+
+  // ── Map picker ────────────────────────────────────────────────────────────
+  let pickedLat = null;
+  let pickedLon = null;
+
+  const mapWrap = document.getElementById('map-wrap');
+  const mapImg  = document.getElementById('map-img');
+  const crosshair = document.getElementById('map-crosshair');
+  const dot = document.getElementById('map-dot');
+
+  mapWrap.addEventListener('mousemove', (e) => {
+    const rect = mapWrap.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    crosshair.style.left = x + 'px';
+    crosshair.style.top  = y + 'px';
+    crosshair.style.display = 'block';
+  });
+  mapWrap.addEventListener('mouseleave', () => {
+    crosshair.style.display = 'none';
+  });
+
+  mapWrap.addEventListener('click', (e) => {
+    const rect = mapWrap.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const W = rect.width;
+    const H = rect.height;
+
+    // Equirectangular projection: x → lon, y → lat
+    let lon = (x / W) * 360 - 180;
+    // Map runs roughly 90°N at top, 90°S at bottom
+    let lat = 90 - (y / H) * 180;
+
+    lon = Math.max(-180, Math.min(180, lon));
+    lat = Math.max(-90,  Math.min(90, lat));
+
+    pickedLat = lat;
+    pickedLon = lon;
+
+    dot.style.left = x + 'px';
+    dot.style.top  = y + 'px';
+    dot.style.display = 'block';
+
+    document.getElementById('disp-lat').textContent =
+      lat.toFixed(2) + '° ' + (lat >= 0 ? 'N' : 'S');
+    document.getElementById('disp-lon').textContent =
+      Math.abs(lon).toFixed(2) + '° ' + (lon >= 0 ? 'E' : 'W');
+
+    // Auto-set UTC offset estimate (nearest quarter-hour, matching backend)
+    const tzInput = document.getElementById('inp-tz');
+    if (!tzInput.value) {
+      const est = Math.round(lon / 15 * 4) / 4;
+      tzInput.placeholder = est >= 0 ? '+' + est : '' + est;
+    }
+  });
+
+  // ── Validation ────────────────────────────────────────────────────────────
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg;
+    el.style.display = 'block';
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function clearError() {
+    document.getElementById('error-msg').style.display = 'none';
+  }
+
+  function validateForm() {
+    clearError();
+    const year  = parseInt(document.getElementById('inp-year').value);
+    const month = parseInt(document.getElementById('inp-month').value);
+    const day   = parseInt(document.getElementById('inp-day').value);
+    const hour  = parseInt(document.getElementById('inp-hour').value);
+    const min   = parseInt(document.getElementById('inp-minute').value);
+
+    if (!year || year < 1900 || year > 2050) {
+      showError('Please enter a valid birth year (1900–2050).');
+      return null;
+    }
+    if (!month) {
+      showError('Please select a birth month.');
+      return null;
+    }
+    if (!day || day < 1 || day > 31) {
+      showError('Please enter a valid birth day.');
+      return null;
+    }
+    if (isNaN(hour) || hour < 0 || hour > 23) {
+      showError('Please enter a valid birth hour (0–23).');
+      return null;
+    }
+    if (isNaN(min) || min < 0 || min > 59) {
+      showError('Please enter a valid birth minute (0–59).');
+      return null;
+    }
+    if (pickedLat === null || pickedLon === null) {
+      showError('Please click your birth location on the map.');
+      return null;
+    }
+
+    const tzRaw = document.getElementById('inp-tz').value;
+    const tz = tzRaw ? parseFloat(tzRaw) : null;
+
+    return { year, month, day, hour, minute: min, lat: pickedLat, lon: pickedLon, tz_offset: tz };
+  }
+
+  // ── Reading flow ──────────────────────────────────────────────────────────
+  function handleRead() {
+    const data = validateForm();
+    if (!data) return;
+
+    const btn = document.getElementById('pay-btn');
+    btn.disabled = true;
+    btn.textContent = 'Computing…';
+
+    // Store birth data in sessionStorage (private, never leaves browser)
+    sessionStorage.setItem('aletheia_birth', JSON.stringify(data));
+    sessionStorage.setItem('aletheia_skip_payment', '1');
+    window.location.href = 'success.html?session_id=free';
+  }
+</script>
+
+</body>
+</html>

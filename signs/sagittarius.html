@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sagittarius — Aletheia Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf8f4;
+      --ink: #1a1814;
+      --gold: #c9a84c;
+      --muted: #7a746a;
+      --border: #e2ddd6;
+      --g-feminine: #8a5a6a;
+      --g-masculine: #5a6a8a;
+      --sign-accent: #5a7a52;
+      --sign-accent-soft: rgba(90,122,82,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 3rem;
+      background: rgba(250,248,244,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; letter-spacing: 0.14em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+    .nav-logo span { color: var(--gold); margin: 0 0.3rem; }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+    .sign-hero {
+      padding: 9rem 2rem 5rem; text-align: center;
+      border-bottom: 1px solid var(--border); position: relative;
+    }
+    .sign-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 40%, rgba(90,122,82,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .sign-breadcrumb { font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); margin-bottom: 2.5rem; }
+    .sign-breadcrumb a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .sign-breadcrumb a:hover { color: var(--sign-accent); }
+    .sign-breadcrumb span { color: var(--border); margin: 0 0.8rem; }
+
+    .sign-glyph-large { font-size: clamp(4rem, 12vw, 7rem); color: var(--sign-accent); line-height: 1; margin-bottom: 1rem; opacity: 0.85; }
+    .sign-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 300; color: var(--ink); letter-spacing: 0.06em; line-height: 1; margin-bottom: 1.2rem; }
+    .sign-tagline { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2.5vw, 1.3rem); font-style: italic; color: var(--muted); font-weight: 300; margin-bottom: 2rem; }
+    .sign-badges { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+    .badge { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.35rem 0.9rem; border-radius: 2px; }
+    .badge-masculine { background: rgba(90,106,138,0.1); color: var(--g-masculine); border: 1px solid rgba(90,106,138,0.25); }
+    .badge-quadrant  { background: rgba(90,122,82,0.1);  color: var(--sign-accent); border: 1px solid rgba(90,122,82,0.28); }
+    .badge-beat      { background: rgba(26,24,20,0.06);  color: var(--muted);       border: 1px solid var(--border); }
+    .badge-position  { background: rgba(26,24,20,0.06);  color: var(--muted);       border: 1px solid var(--border); }
+
+    .sign-body { max-width: 1100px; margin: 0 auto; padding: 5rem 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+    @media (max-width: 760px) { .sign-body { grid-template-columns: 1fr; gap: 3rem; padding: 3rem 1.5rem; } }
+
+    .wheel-context { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+    .wheel-label { font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+    .wheel-context svg { width: 100%; max-width: 300px; }
+
+    .attributes-block { display: flex; flex-direction: column; }
+    .attr-row { display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+    .attr-row:first-child { border-top: 1px solid var(--border); }
+    .attr-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+    .attr-value { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 400; color: var(--ink); text-align: right; }
+    .attr-value.masculine { color: var(--g-masculine); }
+    .attr-value.green     { color: var(--sign-accent); }
+
+    .section-divider { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    .section-divider hr { border: none; border-top: 1px solid var(--border); }
+
+    .sign-prose { max-width: 700px; margin: 0 auto; padding: 5rem 2rem; }
+    .prose-eyebrow { font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--sign-accent); margin-bottom: 1rem; }
+    .prose-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 300; color: var(--ink); margin-bottom: 2.5rem; line-height: 1.2; }
+    .prose-block { margin-bottom: 2rem; }
+    .prose-block p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.18rem); font-weight: 300; line-height: 1.9; color: var(--ink); }
+    .prose-block p + p { margin-top: 1.2rem; }
+    .prose-callout { border-left: 2px solid var(--sign-accent); padding: 1.2rem 1.5rem; margin: 2.5rem 0; background: var(--sign-accent-soft); }
+    .prose-callout p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.2rem); font-style: italic; font-weight: 300; color: var(--ink); line-height: 1.8; }
+    .prose-sub-heading { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; margin-top: 2.5rem; }
+
+    /* god cusp block — the shock between two light quadrants */
+    .god-cusp-block {
+      border: 1px solid rgba(201,168,76,0.35);
+      padding: 1.8rem 2rem; margin: 2.5rem 0; border-radius: 2px;
+      background: rgba(201,168,76,0.04);
+      display: flex; gap: 1.2rem; align-items: flex-start;
+    }
+    .god-cusp-mark {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300;
+      color: var(--gold); line-height: 1; flex-shrink: 0; margin-top: 0.2rem;
+      opacity: 0.7; letter-spacing: 0.04em;
+    }
+    .god-cusp-block p { font-family: 'Cormorant Garamond', serif; font-size: clamp(0.95rem, 1.8vw, 1.08rem); font-weight: 300; line-height: 1.85; color: var(--muted); }
+
+    .sign-nav-strip { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto 1fr; max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    .sign-nav-item { padding: 2.5rem 0; display: flex; flex-direction: column; gap: 0.4rem; text-decoration: none; transition: opacity 0.2s; }
+    .sign-nav-item:hover { opacity: 0.7; }
+    .sign-nav-item.prev   { align-items: flex-start; }
+    .sign-nav-item.next   { align-items: flex-end; grid-column: 3; }
+    .sign-nav-item.center { align-items: center; grid-column: 2; justify-content: center; padding: 2.5rem 2rem; }
+    .nav-direction   { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+    .nav-sign-glyph  { font-size: 1.4rem; color: var(--muted); }
+    .nav-sign-name   { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; color: var(--ink); }
+    .nav-back-zodiac { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-back-zodiac:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="../index.html">Aletheia <span>·</span> Project</a>
+    <ul class="nav-links">
+      <li><a href="../perspective.html">Perspective</a></li>
+      <li><a href="../zodiac.html" class="active">The Zodiac</a></li>
+      <li><a href="../observations.html">Observations</a></li>
+      <li><a href="../about.html">The Traveller</a></li>
+    </ul>
+  </nav>
+
+  <header class="sign-hero">
+    <p class="sign-breadcrumb">
+      <a href="../zodiac.html">The Zodiac</a>
+      <span>/</span>
+      Sign IX of XII
+    </p>
+    <div class="sign-glyph-large">♐</div>
+    <h1 class="sign-name">Sagittarius</h1>
+    <p class="sign-tagline">Scorpio Found the Bottom. Sagittarius Uses It to Fly.</p>
+    <div class="sign-badges">
+      <span class="badge badge-masculine">Masculine</span>
+      <span class="badge badge-quadrant">Light · Constructive</span>
+      <span class="badge badge-beat">Slow Beat</span>
+      <span class="badge badge-position">End</span>
+    </div>
+  </header>
+
+  <div class="sign-body">
+
+    <div class="wheel-context">
+      <p class="wheel-label">Position in the wheel</p>
+
+      <svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Dark+destructive (muted terracotta) -->
+        <path d="M 140 140 L 40 140 A 100 100 0 0 0 53.4 190 Z"  fill="rgba(154,90,74,0.07)" stroke="rgba(154,90,74,0.15)" stroke-width="0.5"/>
+        <path d="M 140 140 L 53.4 190 A 100 100 0 0 0 90 226.6 Z" fill="rgba(154,90,74,0.06)" stroke="rgba(154,90,74,0.13)" stroke-width="0.5"/>
+        <path d="M 140 140 L 90 226.6 A 100 100 0 0 0 140 240 Z"  fill="rgba(154,90,74,0.05)" stroke="rgba(154,90,74,0.11)" stroke-width="0.5"/>
+
+        <!-- Dark+constructive (muted sage) -->
+        <path d="M 140 140 L 140 240 A 100 100 0 0 0 190 226.6 Z" fill="rgba(74,106,90,0.07)"  stroke="rgba(74,106,90,0.15)" stroke-width="0.5"/>
+        <path d="M 140 140 L 190 226.6 A 100 100 0 0 0 226.6 190 Z" fill="rgba(74,106,90,0.06)" stroke="rgba(74,106,90,0.13)" stroke-width="0.5"/>
+        <path d="M 140 140 L 226.6 190 A 100 100 0 0 0 240 140 Z"  fill="rgba(74,106,90,0.05)" stroke="rgba(74,106,90,0.11)" stroke-width="0.5"/>
+
+        <!-- Libra, Scorpio (muted green) -->
+        <path d="M 140 140 L 240 140 A 100 100 0 0 0 226.6 90 Z"  fill="rgba(90,122,82,0.08)" stroke="rgba(90,122,82,0.18)" stroke-width="0.5"/>
+        <path d="M 140 140 L 226.6 90 A 100 100 0 0 0 190 53.4 Z" fill="rgba(90,122,82,0.07)" stroke="rgba(90,122,82,0.15)" stroke-width="0.5"/>
+
+        <!-- SAGITTARIUS sector — highlighted (P8=190,53.4 to P9=140,40) -->
+        <path d="M 140 140 L 190 53.4 A 100 100 0 0 0 140 40 Z"
+              fill="rgba(90,122,82,0.3)" stroke="#5a7a52" stroke-width="1.5"/>
+
+        <!-- Light+destructive (muted gold-olive) -->
+        <path d="M 140 140 L 140 40 A 100 100 0 0 0 90 53.4 Z"    fill="rgba(138,122,26,0.09)" stroke="rgba(138,122,26,0.2)"  stroke-width="0.5"/>
+        <path d="M 140 140 L 90 53.4 A 100 100 0 0 0 53.4 90 Z"   fill="rgba(138,122,26,0.07)" stroke="rgba(138,122,26,0.16)" stroke-width="0.5"/>
+        <path d="M 140 140 L 53.4 90 A 100 100 0 0 0 40 140 Z"    fill="rgba(138,122,26,0.05)" stroke="rgba(138,122,26,0.12)" stroke-width="0.5"/>
+
+        <circle cx="140" cy="140" r="100" fill="none" stroke="#5a7a52" stroke-width="1" opacity="0.35"/>
+
+        <!-- Axis lines -->
+        <line x1="40" y1="140" x2="240" y2="140"  stroke="rgba(26,24,20,0.13)" stroke-width="0.8" stroke-dasharray="3,4"/>
+        <line x1="140" y1="40" x2="140" y2="240"   stroke="rgba(26,24,20,0.13)" stroke-width="0.8" stroke-dasharray="3,4"/>
+
+        <!-- God cusp marker at 12 o'clock — Sagittarius/Capricorn boundary -->
+        <circle cx="140" cy="40" r="4" fill="none" stroke="rgba(201,168,76,0.6)" stroke-width="1"/>
+        <text x="140" y="29" font-family="'Inter',sans-serif" font-size="5.5" fill="rgba(201,168,76,0.6)" letter-spacing="0.04em" text-anchor="middle">god cusp</text>
+
+        <!-- Origin dot -->
+        <circle cx="40" cy="140" r="3" fill="rgba(154,90,74,0.4)"/>
+
+        <!-- Spokes -->
+        <line x1="140" y1="140" x2="53.4"  y2="190"  stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="90"    y2="226.6" stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="140"   y2="240"   stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="190"   y2="226.6" stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="226.6" y2="190"   stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="240"   y2="140"   stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="226.6" y2="90"    stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="90"    y2="53.4"  stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="53.4"  y2="90"    stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+
+        <circle cx="140" cy="140" r="76" fill="none" stroke="rgba(26,24,20,0.06)" stroke-width="0.6"/>
+
+        <!-- Sagittarius label — midpoint 15°: r=60 → x=156, y=82 -->
+        <text x="158" y="83"
+              font-family="'Cormorant Garamond', serif" font-size="8" font-weight="600"
+              fill="#5a7a52" text-anchor="middle">Sagittarius</text>
+        <!-- Glyph — r=88, 15°: x=163, y=55 -->
+        <text x="164" y="56"
+              font-family="serif" font-size="11" fill="#5a7a52" text-anchor="middle" opacity="0.9">♐</text>
+
+        <!-- Dim glyphs -->
+        <text x="22"  y="153" font-family="serif" font-size="9" fill="rgba(154,90,74,0.3)"  text-anchor="middle">♈</text>
+        <text x="62"  y="210" font-family="serif" font-size="9" fill="rgba(154,90,74,0.26)" text-anchor="middle">♉</text>
+        <text x="108" y="238" font-family="serif" font-size="9" fill="rgba(154,90,74,0.23)" text-anchor="middle">♊</text>
+        <text x="164" y="251" font-family="serif" font-size="9" fill="rgba(74,106,90,0.3)"  text-anchor="middle">♋</text>
+        <text x="212" y="220" font-family="serif" font-size="9" fill="rgba(74,106,90,0.28)" text-anchor="middle">♌</text>
+        <text x="225" y="163" font-family="serif" font-size="9" fill="rgba(74,106,90,0.25)" text-anchor="middle">♍</text>
+        <text x="252" y="143" font-family="serif" font-size="9" fill="rgba(90,122,82,0.32)" text-anchor="middle">♎</text>
+        <text x="227" y="100" font-family="serif" font-size="9" fill="rgba(90,122,82,0.3)"  text-anchor="middle">♏</text>
+        <text x="88"  y="47"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.35)" text-anchor="middle">♒</text>
+        <text x="46"  y="95"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.38)" text-anchor="middle">♓</text>
+        <!-- Capricorn close to god cusp -->
+        <text x="115" y="32"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.4)" text-anchor="middle">♑</text>
+
+        <circle cx="140" cy="140" r="2.5" fill="rgba(26,24,20,0.22)"/>
+        <text x="140" y="158" font-family="'Inter',sans-serif" font-size="6.5" fill="rgba(26,24,20,0.27)" text-anchor="middle" letter-spacing="0.1em">anticlockwise</text>
+      </svg>
+
+      <p class="wheel-label" style="color: var(--sign-accent); opacity: 0.85;">IX of XII · last sign of the first wave</p>
+    </div>
+
+    <div class="attributes-block">
+      <div class="attr-row">
+        <span class="attr-label">Sign</span>
+        <span class="attr-value">IX — Sagittarius ♐</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Gender</span>
+        <span class="attr-value masculine">Masculine</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Quadrant</span>
+        <span class="attr-value green">Light · Constructive</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Position within quadrant</span>
+        <span class="attr-value">End</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Beat</span>
+        <span class="attr-value">Slow — rises</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Polarity</span>
+        <span class="attr-value">The release that carries depth into vision</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Follows</span>
+        <span class="attr-value">Scorpio (middle · feminine)</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Precedes</span>
+        <span class="attr-value">Capricorn (beginning · feminine)</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-divider"><hr/></div>
+
+  <section class="sign-prose">
+    <p class="prose-eyebrow">The Traveller's Observation</p>
+    <h2 class="prose-heading">The depth has been sounded. Now comes the release.</h2>
+
+    <div class="prose-block">
+      <p>Scorpio descended without compromise — all the way to the bottom of the first light+constructive wave, finding the real thing underneath the surface Libra built. That descent created a tension, a coiled potential at the lowest point of the arc. Sagittarius begins there. It takes what Scorpio found at depth and does the only thing the masculine end of a constructive quadrant knows how to do: it rises and departs, carrying everything upward into the open air.</p>
+      <p>Where Gemini completed the dark+destructive work by moving forward and not looking back, Sagittarius closes the first light wave by releasing upward — away from the depth, away from the intensity, toward the widest possible view. The archer does not aim at what is near. It aims at what can barely be seen.</p>
+    </div>
+
+    <div class="prose-callout">
+      <p>Sagittarius is what depth becomes when it is allowed to move. The compression of Scorpio's descent, released into motion, becomes the drive toward meaning, distance, and the horizon that never quite arrives.</p>
+    </div>
+
+    <p class="prose-sub-heading">The masculine end</p>
+    <div class="prose-block">
+      <p>The masculine end of a quadrant completes by moving forward. It does not circle back to check the work like the feminine end, does not consolidate like the feminine middle — it arrives at the conclusion and departs. In the dark+destructive quadrant, this was Gemini, the wanderer moving on. In the light+constructive quadrant, it is Sagittarius: the wave's final upward stroke, carrying the full constructive result away from the place where it was built and into the larger world.</p>
+      <p>This is expansion. Not the careful outward extension of Libra, which moved toward others in calibrated proportion — but the full, unrestrained release of accumulated energy. Sagittarius does not pause to check whether it has enough information. It moves. The direction is always away from where it just was, and always toward more.</p>
+    </div>
+
+    <p class="prose-sub-heading">What Scorpio gave it</p>
+    <div class="prose-block">
+      <p>The height Sagittarius reaches is directly proportional to the depth Scorpio found. This is not a metaphor — it is the mechanics of the wave. The trough determines the amplitude. Scorpio went low and slow and all the way down. Sagittarius rises from that same point and goes correspondingly high.</p>
+      <p>This is why Sagittarius is associated with philosophy and meaning rather than surface knowledge — the search for what is true at depth, not just what is visible. It carries Scorpio's insistence on what is real into the expanded territory of ideas, beliefs, and the attempt to understand how everything fits together. The vision is large because what it was built on is honest.</p>
+    </div>
+
+    <p class="prose-sub-heading">The slow beat rises</p>
+    <div class="prose-block">
+      <p>Sagittarius is the final rising stroke of the first /\/ wave. It begins at Scorpio's trough and climbs — the same gradual, sustained movement of the slow beat, but now directed upward. The wave approaches its final peak. At the top of Sagittarius's arc, the first light+constructive wave is complete. Libra opened, Scorpio deepened, Sagittarius released. Three signs, one interwoven movement, finished.</p>
+      <p>And then the drop.</p>
+    </div>
+
+    <div class="god-cusp-block">
+      <span class="god-cusp-mark">♐ ♑</span>
+      <p>The god cusp: the boundary between Sagittarius and Capricorn, marked at the 12 o'clock position of the wheel. Not a smooth handoff like the connections within a wave — a shock. The first light wave ends and the second begins, but between them is a vertical fall, a seam between two entirely different modes of being. Sagittarius's vision and expansion collides with Capricorn's structure and authority. The philosopher meets the architect. The wave resets. The second light triple begins from the bottom.</p>
+    </div>
+
+    <p class="prose-sub-heading">What this looks like in a person</p>
+    <div class="prose-block">
+      <p>Sagittarius people move toward what is larger. This is not restlessness — it is the function of the masculine end of a constructive wave. They have completed something (even if they cannot always name it) and the completion releases them outward, toward the next horizon. The characteristic optimism is real, but it is not naïve — it is the natural state of a sign that knows the wave goes up from here, that what was found at depth can now travel.</p>
+      <p>The difficulty associated with Sagittarius — the reputation for overpromising, for leaving before the full accounting — is the shadow of the masculine end position. The end position departs. It does not stay for the aftermath. Sagittarius moves toward the vision and can lose the detail of what it left behind. This is not a failing of character; it is the cost of the function. The wave requires something that will release. Sagittarius releases.</p>
+      <p>The connection to Scorpio is the unspoken foundation: Sagittarius without Scorpio's depth beneath it is optimism untested, vision without substance. But Sagittarius standing on what Scorpio found — that is philosophy with something real inside it. That is the difference between a belief that holds under pressure and one that collapses the moment something difficult is asked of it.</p>
+    </div>
+
+  </section>
+
+  <div class="sign-nav-strip">
+    <a class="sign-nav-item prev" href="scorpio.html">
+      <span class="nav-direction">← Previous</span>
+      <span class="nav-sign-glyph">♏</span>
+      <span class="nav-sign-name">Scorpio</span>
+    </a>
+    <a class="sign-nav-item center" href="../zodiac.html">
+      <span class="nav-back-zodiac">↑ All signs</span>
+    </a>
+    <a class="sign-nav-item next" href="capricorn.html">
+      <span class="nav-direction">Next →</span>
+      <span class="nav-sign-glyph">♑</span>
+      <span class="nav-sign-name">Capricorn</span>
+    </a>
+  </div>
+
+</body>
+</html>

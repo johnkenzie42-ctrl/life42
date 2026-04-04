@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Libra — Aletheia Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf8f4;
+      --ink: #1a1814;
+      --gold: #c9a84c;
+      --muted: #7a746a;
+      --border: #e2ddd6;
+      --g-feminine: #8a5a6a;
+      --g-masculine: #5a6a8a;
+      --sign-accent: #5a7a52;
+      --sign-accent-soft: rgba(90,122,82,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 3rem;
+      background: rgba(250,248,244,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; letter-spacing: 0.14em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+    .nav-logo span { color: var(--gold); margin: 0 0.3rem; }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+    .sign-hero {
+      padding: 9rem 2rem 5rem; text-align: center;
+      border-bottom: 1px solid var(--border); position: relative;
+    }
+    .sign-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 40%, rgba(90,122,82,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .sign-breadcrumb { font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); margin-bottom: 2.5rem; }
+    .sign-breadcrumb a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .sign-breadcrumb a:hover { color: var(--sign-accent); }
+    .sign-breadcrumb span { color: var(--border); margin: 0 0.8rem; }
+
+    .sign-glyph-large { font-size: clamp(4rem, 12vw, 7rem); color: var(--sign-accent); line-height: 1; margin-bottom: 1rem; opacity: 0.85; }
+    .sign-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 300; color: var(--ink); letter-spacing: 0.06em; line-height: 1; margin-bottom: 1.2rem; }
+    .sign-tagline { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2.5vw, 1.3rem); font-style: italic; color: var(--muted); font-weight: 300; margin-bottom: 2rem; }
+    .sign-badges { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+    .badge { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.35rem 0.9rem; border-radius: 2px; }
+    .badge-masculine { background: rgba(90,106,138,0.1); color: var(--g-masculine); border: 1px solid rgba(90,106,138,0.25); }
+    .badge-quadrant  { background: rgba(90,122,82,0.1);  color: var(--sign-accent); border: 1px solid rgba(90,122,82,0.28); }
+    .badge-beat      { background: rgba(26,24,20,0.06);  color: var(--muted);       border: 1px solid var(--border); }
+    .badge-position  { background: rgba(26,24,20,0.06);  color: var(--muted);       border: 1px solid var(--border); }
+
+    .sign-body { max-width: 1100px; margin: 0 auto; padding: 5rem 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+    @media (max-width: 760px) { .sign-body { grid-template-columns: 1fr; gap: 3rem; padding: 3rem 1.5rem; } }
+
+    .wheel-context { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+    .wheel-label { font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+    .wheel-context svg { width: 100%; max-width: 300px; }
+
+    .attributes-block { display: flex; flex-direction: column; }
+    .attr-row { display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+    .attr-row:first-child { border-top: 1px solid var(--border); }
+    .attr-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+    .attr-value { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 400; color: var(--ink); text-align: right; }
+    .attr-value.masculine { color: var(--g-masculine); }
+    .attr-value.green     { color: var(--sign-accent); }
+
+    .section-divider { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    .section-divider hr { border: none; border-top: 1px solid var(--border); }
+
+    .sign-prose { max-width: 700px; margin: 0 auto; padding: 5rem 2rem; }
+    .prose-eyebrow { font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--sign-accent); margin-bottom: 1rem; }
+    .prose-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 300; color: var(--ink); margin-bottom: 2.5rem; line-height: 1.2; }
+    .prose-block { margin-bottom: 2rem; }
+    .prose-block p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.18rem); font-weight: 300; line-height: 1.9; color: var(--ink); }
+    .prose-block p + p { margin-top: 1.2rem; }
+    .prose-callout { border-left: 2px solid var(--sign-accent); padding: 1.2rem 1.5rem; margin: 2.5rem 0; background: var(--sign-accent-soft); }
+    .prose-callout p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.2rem); font-style: italic; font-weight: 300; color: var(--ink); line-height: 1.8; }
+    .prose-sub-heading { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; margin-top: 2.5rem; }
+
+    .sign-nav-strip { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto 1fr; max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    .sign-nav-item { padding: 2.5rem 0; display: flex; flex-direction: column; gap: 0.4rem; text-decoration: none; transition: opacity 0.2s; }
+    .sign-nav-item:hover { opacity: 0.7; }
+    .sign-nav-item.prev   { align-items: flex-start; }
+    .sign-nav-item.next   { align-items: flex-end; grid-column: 3; }
+    .sign-nav-item.center { align-items: center; grid-column: 2; justify-content: center; padding: 2.5rem 2rem; }
+    .nav-direction   { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+    .nav-sign-glyph  { font-size: 1.4rem; color: var(--muted); }
+    .nav-sign-name   { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; color: var(--ink); }
+    .nav-back-zodiac { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-back-zodiac:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="../index.html">Aletheia <span>·</span> Project</a>
+    <ul class="nav-links">
+      <li><a href="../perspective.html">Perspective</a></li>
+      <li><a href="../zodiac.html" class="active">The Zodiac</a></li>
+      <li><a href="../observations.html">Observations</a></li>
+      <li><a href="../about.html">The Traveller</a></li>
+    </ul>
+  </nav>
+
+  <header class="sign-hero">
+    <p class="sign-breadcrumb">
+      <a href="../zodiac.html">The Zodiac</a>
+      <span>/</span>
+      Sign VII of XII
+    </p>
+    <div class="sign-glyph-large">♎</div>
+    <h1 class="sign-name">Libra</h1>
+    <p class="sign-tagline">The Dark Work Is Finished. Everything Now Happens in the Open.</p>
+    <div class="sign-badges">
+      <span class="badge badge-masculine">Masculine</span>
+      <span class="badge badge-quadrant">Light · Constructive</span>
+      <span class="badge badge-beat">Slow Beat</span>
+      <span class="badge badge-position">Beginning</span>
+    </div>
+  </header>
+
+  <div class="sign-body">
+
+    <div class="wheel-context">
+      <p class="wheel-label">Position in the wheel</p>
+
+      <svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Dark+destructive (muted terracotta) -->
+        <path d="M 140 140 L 40 140 A 100 100 0 0 0 53.4 190 Z"  fill="rgba(154,90,74,0.07)" stroke="rgba(154,90,74,0.15)" stroke-width="0.5"/>
+        <path d="M 140 140 L 53.4 190 A 100 100 0 0 0 90 226.6 Z" fill="rgba(154,90,74,0.06)" stroke="rgba(154,90,74,0.13)" stroke-width="0.5"/>
+        <path d="M 140 140 L 90 226.6 A 100 100 0 0 0 140 240 Z"  fill="rgba(154,90,74,0.05)" stroke="rgba(154,90,74,0.11)" stroke-width="0.5"/>
+
+        <!-- Dark+constructive (muted sage) -->
+        <path d="M 140 140 L 140 240 A 100 100 0 0 0 190 226.6 Z" fill="rgba(74,106,90,0.08)"  stroke="rgba(74,106,90,0.18)" stroke-width="0.5"/>
+        <path d="M 140 140 L 190 226.6 A 100 100 0 0 0 226.6 190 Z" fill="rgba(74,106,90,0.07)" stroke="rgba(74,106,90,0.15)" stroke-width="0.5"/>
+        <path d="M 140 140 L 226.6 190 A 100 100 0 0 0 240 140 Z"  fill="rgba(74,106,90,0.06)" stroke="rgba(74,106,90,0.12)" stroke-width="0.5"/>
+
+        <!-- LIBRA sector — highlighted (P6=240,140 to P7=226.6,90) -->
+        <path d="M 140 140 L 240 140 A 100 100 0 0 0 226.6 90 Z"
+              fill="rgba(90,122,82,0.3)" stroke="#5a7a52" stroke-width="1.5"/>
+
+        <!-- Light+constructive Scorpio, Sagittarius (muted green) -->
+        <path d="M 140 140 L 226.6 90 A 100 100 0 0 0 190 53.4 Z" fill="rgba(90,122,82,0.08)" stroke="rgba(90,122,82,0.18)" stroke-width="0.5"/>
+        <path d="M 140 140 L 190 53.4 A 100 100 0 0 0 140 40 Z"   fill="rgba(90,122,82,0.06)" stroke="rgba(90,122,82,0.13)" stroke-width="0.5"/>
+
+        <!-- Light+destructive (muted gold-olive) -->
+        <path d="M 140 140 L 140 40 A 100 100 0 0 0 90 53.4 Z"    fill="rgba(138,122,26,0.09)" stroke="rgba(138,122,26,0.2)"  stroke-width="0.5"/>
+        <path d="M 140 140 L 90 53.4 A 100 100 0 0 0 53.4 90 Z"   fill="rgba(138,122,26,0.07)" stroke="rgba(138,122,26,0.16)" stroke-width="0.5"/>
+        <path d="M 140 140 L 53.4 90 A 100 100 0 0 0 40 140 Z"    fill="rgba(138,122,26,0.05)" stroke="rgba(138,122,26,0.12)" stroke-width="0.5"/>
+
+        <circle cx="140" cy="140" r="100" fill="none" stroke="#5a7a52" stroke-width="1" opacity="0.35"/>
+
+        <!-- Dark/light boundary line (horizontal) -->
+        <line x1="40" y1="140" x2="240" y2="140"  stroke="rgba(26,24,20,0.13)" stroke-width="0.8" stroke-dasharray="3,4"/>
+        <line x1="140" y1="40" x2="140" y2="240"   stroke="rgba(26,24,20,0.13)" stroke-width="0.8" stroke-dasharray="3,4"/>
+
+        <!-- 3 o'clock marker — threshold Libra starts from -->
+        <circle cx="240" cy="140" r="4" fill="none" stroke="rgba(90,122,82,0.55)" stroke-width="1"/>
+        <text x="244" y="133" font-family="'Inter',sans-serif" font-size="5.5" fill="rgba(90,122,82,0.5)" letter-spacing="0.06em" text-anchor="middle">light</text>
+        <!-- 9 o'clock origin dot -->
+        <circle cx="40" cy="140" r="3" fill="rgba(154,90,74,0.4)"/>
+
+        <!-- Spokes -->
+        <line x1="140" y1="140" x2="53.4"  y2="190"  stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="90"    y2="226.6" stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="140"   y2="240"   stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="190"   y2="226.6" stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="226.6" y2="190"   stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="226.6" y2="90"    stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="190"   y2="53.4"  stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="140"   y2="40"    stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="90"    y2="53.4"  stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="53.4"  y2="90"    stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+
+        <circle cx="140" cy="140" r="76" fill="none" stroke="rgba(26,24,20,0.06)" stroke-width="0.6"/>
+
+        <!-- Libra label — midpoint 75° from 12: r=60 → x=140+58=198, y=140-15.5=124.5 -->
+        <text x="198" y="126"
+              font-family="'Cormorant Garamond', serif" font-size="9.5" font-weight="600"
+              fill="#5a7a52" text-anchor="middle">Libra</text>
+        <!-- Glyph outside — r=88, 75°: x=225, y=117 -->
+        <text x="225" y="118"
+              font-family="serif" font-size="11" fill="#5a7a52" text-anchor="middle" opacity="0.9">♎</text>
+
+        <!-- Dim glyphs for other signs -->
+        <text x="22"  y="153" font-family="serif" font-size="9" fill="rgba(154,90,74,0.3)"  text-anchor="middle">♈</text>
+        <text x="62"  y="210" font-family="serif" font-size="9" fill="rgba(154,90,74,0.26)" text-anchor="middle">♉</text>
+        <text x="108" y="238" font-family="serif" font-size="9" fill="rgba(154,90,74,0.23)" text-anchor="middle">♊</text>
+        <text x="164" y="251" font-family="serif" font-size="9" fill="rgba(74,106,90,0.32)" text-anchor="middle">♋</text>
+        <text x="212" y="220" font-family="serif" font-size="9" fill="rgba(74,106,90,0.3)"  text-anchor="middle">♌</text>
+        <text x="225" y="163" font-family="serif" font-size="9" fill="rgba(74,106,90,0.28)" text-anchor="middle">♍</text>
+        <text x="227" y="100" font-family="serif" font-size="9" fill="rgba(90,122,82,0.35)" text-anchor="middle">♏</text>
+        <text x="196" y="67"  font-family="serif" font-size="9" fill="rgba(90,122,82,0.28)" text-anchor="middle">♐</text>
+        <text x="148" y="26"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.38)" text-anchor="middle">♑</text>
+        <text x="88"  y="47"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.3)" text-anchor="middle">♒</text>
+        <text x="46"  y="95"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.38)" text-anchor="middle">♓</text>
+
+        <circle cx="140" cy="140" r="2.5" fill="rgba(26,24,20,0.22)"/>
+        <text x="140" y="158" font-family="'Inter',sans-serif" font-size="6.5" fill="rgba(26,24,20,0.27)" text-anchor="middle" letter-spacing="0.1em">anticlockwise</text>
+      </svg>
+
+      <p class="wheel-label" style="color: var(--sign-accent); opacity: 0.85;">VII of XII · first sign of the light</p>
+    </div>
+
+    <div class="attributes-block">
+      <div class="attr-row">
+        <span class="attr-label">Sign</span>
+        <span class="attr-value">VII — Libra ♎</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Gender</span>
+        <span class="attr-value masculine">Masculine</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Quadrant</span>
+        <span class="attr-value green">Light · Constructive</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Position within quadrant</span>
+        <span class="attr-value">Beginning</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Beat</span>
+        <span class="attr-value">Slow — rises</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Polarity</span>
+        <span class="attr-value">The encounter that reveals</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Follows</span>
+        <span class="attr-value">Virgo (end · feminine)</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Precedes</span>
+        <span class="attr-value">Scorpio (middle · feminine)</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-divider"><hr/></div>
+
+  <section class="sign-prose">
+    <p class="prose-eyebrow">The Traveller's Observation</p>
+    <h2 class="prose-heading">Six signs of interior work are complete. Now everything must be seen.</h2>
+
+    <div class="prose-block">
+      <p>The dark half — Aries through Virgo — built in the interior. No audience, no validation, no external reference. Each sign completed its work privately: the impulse, the endurance, the momentum, the conditions, the generation, the finishing. All of it happened away from the world's eyes.</p>
+      <p>Libra is the first sign to step out of that. The wheel crosses the horizontal line and the character of everything changes: from interior to exterior, from private to visible, from built-alone to built-with. The light half is not brighter in any mystical sense — it is outward-facing. Things exist here in relation to other things. They can be seen, compared, weighed. Libra opens this world.</p>
+    </div>
+
+    <div class="prose-callout">
+      <p>Libra does not achieve balance. It maintains the practice of balance — continuously, actively, as the central discipline of its existence in the visible world.</p>
+    </div>
+
+    <p class="prose-sub-heading">The scales</p>
+    <div class="prose-block">
+      <p>A scale in motion is not failing to balance — it is balancing. The two pans rise and fall, respond and adjust, move and settle and move again. This is the mechanism working as intended. The scales are almost never shown at rest because rest is not the point. Calibration is the point.</p>
+      <p>Libra governs the ongoing practice: justice as a living process, not a fixed verdict; aesthetics as the perception of live proportion, not a catalogue of beautiful things; diplomacy as continuous negotiation, not a signed agreement and done. All of these are disciplines of perpetual adjustment. Libra inhabits the adjustment — the micro-correction that keeps the structure fair, keeps the proportion right, keeps the relationship alive.</p>
+      <p>This is why Libra is associated with the space between two things rather than either thing itself. It lives in the calibration. The moment the scales are fixed, Libra's work is finished — and it rarely is.</p>
+    </div>
+
+    <p class="prose-sub-heading">Masculine and beginning</p>
+    <div class="prose-block">
+      <p>Masculine signs direct energy outward. Beginning signs open — they are the initiating force that brings a new quality into being. Libra is both: it opens by moving toward the other, initiating encounter before the outcome is known.</p>
+      <p>Where Aries, also masculine, also beginning, initiated through solitary will — the individual force moving into the world — Libra initiates through meeting. The gesture is outward not as assertion but as extension. The first move is toward the other person. Not from need, not from aggression: from recognition. Libra extends the hand first.</p>
+      <p>This is a particular kind of courage that gets underestimated because it wears the surface of social ease. Opening the encounter, making the first gesture, inviting the connection — these require willingness to be uncertain, to not yet know how the other will respond. The masculine beginning quality here is the willingness to initiate before having the answer.</p>
+    </div>
+
+    <p class="prose-sub-heading">Light and constructive</p>
+    <div class="prose-block">
+      <p>The dark+constructive quadrant (Cancer–Leo–Virgo) built in the interior. It created conditions, generated heat, finished work in the unseen. What it produced was real and complete — but it was built alone, for no audience, without a partner.</p>
+      <p>The light+constructive quadrant builds in the visible world, with others. This is construction of a different kind: negotiated, proportioned, adjusted to be livable for more than one person. The question shifts from what have I built? to what are we building? Libra opens that shift.</p>
+      <p>Libra does not build alone. Its work requires the other — the partner, the agreement, the collaboration. This is not a limitation; it is the specific nature of its constructive role. Things built together are different in kind from things built in isolation. They carry the trace of the calibration — the places where adjustment was required, where one person's needs had to be weighed against another's, where the proportion was found through practice. That is what Libra brings into the visible world.</p>
+    </div>
+
+    <p class="prose-sub-heading">The slow beat</p>
+    <div class="prose-block">
+      <p>The dark half ran fast: six sawtooth teeth, each sign its own rapid rise from zero to peak, then reset. Six self-contained arcs, each complete in itself. The dark work was quick and self-renewing — no sign depended on what came before or after it in the same way.</p>
+      <p>The light half moves differently. The entire second half of the wheel runs slow — two long /\/ waves, three signs woven into each. Libra opens the first wave by rising. It lifts from the threshold where Virgo finished, climbing upward until Scorpio begins its descent. Scorpio falls. Sagittarius rises again to close the first triple. Then the shock: the drop between Sagittarius and Capricorn — the god cusp, the boundary between the two light quadrants. A vertical fall, a reset, the seam between two worlds. Then the second wave begins: Capricorn rises, Aquarius falls, Pisces rises to the final peak.</p>
+      <p>The slowness is not sluggishness — it is depth. Where the dark signs were each their own rapid unit, the light signs are interwoven. Libra's rise belongs to the same movement as Scorpio's descent and Sagittarius's release. What Libra initiates is not completed by Libra alone. It takes all three to close the arc. This is the nature of the slow beat: longer, more complex, more entangled with what came before and after.</p>
+    </div>
+
+    <p class="prose-sub-heading">What this looks like in a person</p>
+    <div class="prose-block">
+      <p>Libra people initiate relationship. They move first. They are the ones who notice the other person in the room, who extend the social gesture before one is offered, who open the conversation that needed to happen. The masculine beginning quality here is a social courage — the willingness to make the first move into connection, without the certainty of what will be returned.</p>
+      <p>The gift and the difficulty: Libra can feel both sides of every argument with equal clarity. When the scales are calibrated finely enough, every position has a counterweight. This looks like indecision from the outside. It is not. It is the natural state of the beginning position in a sign whose function is calibration. Libra is still in the opening movement — it is assessing, perceiving the weights accurately. The commitment belongs to Scorpio, which follows and goes deeper. Libra's work is to ensure that what is eventually built together has been correctly proportioned before the building begins.</p>
+      <p>The reputation for conflict-avoidance is real, but its source is not weakness. Libra avoids imbalance because an imbalanced structure does not hold. When forced to choose — and it is sometimes forced — Libra chooses the option that allows something to be built. Not the comfortable option. The option that will actually work. That precision is what the scales are for.</p>
+    </div>
+
+    <p class="prose-sub-heading">What came before, what comes next</p>
+    <div class="prose-block">
+      <p>Virgo completed the dark half — made the interior work whole and handed it across the threshold. Libra receives that completion and steps it into the visible world. Everything Libra works with in the light — the proportions, the negotiations, the beauty it perceives and creates — stands on the foundation that was finished in the dark. Libra does not need to know this consciously. The work is already solid beneath it.</p>
+      <p>What follows is Scorpio. The point where Libra's rise peaks and Scorpio's descent begins is the cusp of rebellion — two different powers meeting head on. Libra has been climbing: building outward, extending toward others, constructing proportion and agreement in the visible world. Scorpio begins its descent into depth, intensity, and whatever the surface conceals. These are not complementary forces gently handing off. They are opposite forces at full strength. What Libra constructed through balance and calibration, Scorpio will test without mercy — probing for what lies underneath, for whether the structure holds when the elegant surface is stripped away.</p>
+    </div>
+
+  </section>
+
+  <div class="sign-nav-strip">
+    <a class="sign-nav-item prev" href="virgo.html">
+      <span class="nav-direction">← Previous</span>
+      <span class="nav-sign-glyph">♍</span>
+      <span class="nav-sign-name">Virgo</span>
+    </a>
+    <a class="sign-nav-item center" href="../zodiac.html">
+      <span class="nav-back-zodiac">↑ All signs</span>
+    </a>
+    <a class="sign-nav-item next" href="scorpio.html">
+      <span class="nav-direction">Next →</span>
+      <span class="nav-sign-glyph">♏</span>
+      <span class="nav-sign-name">Scorpio</span>
+    </a>
+  </div>
+
+</body>
+</html>

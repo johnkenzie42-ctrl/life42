@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Perspective — ClarityMap</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf8f4;
+      --ink: #1a1814;
+      --gold: #c9a84c;
+      --gold-light: #e8d4a0;
+      --muted: #7a746a;
+      --soft: #f0ece4;
+      --border: #e2ddd6;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.4rem 3rem;
+      background: rgba(250, 248, 244, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      color: var(--ink);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .nav-logo span { color: var(--gold); margin: 0 0.3rem; }
+
+    .nav-links {
+      display: flex;
+      gap: 2.2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 10rem 2rem 5rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+
+    .page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 7vw, 5rem);
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1.05;
+      margin-bottom: 1.2rem;
+    }
+
+    .page-intro {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0 auto;
+      line-height: 1.8;
+    }
+
+    /* ── PROSE SECTION ── */
+    .prose-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+
+    .prose-wrap h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+      font-weight: 300;
+      color: var(--ink);
+      margin-bottom: 1.4rem;
+      line-height: 1.2;
+    }
+
+    .prose-wrap h2 em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .prose-wrap p {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.95;
+      margin-bottom: 1.3rem;
+    }
+
+    .prose-wrap p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .prose-pull {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1.65;
+      padding: 2rem 0 2rem 2rem;
+      border-left: 2px solid var(--gold-light);
+      margin: 2.5rem 0;
+    }
+
+    /* ── DIVIDER ── */
+    .rule {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .rule::before, .rule::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .rule span {
+      color: var(--gold-light);
+      font-size: 0.85rem;
+      letter-spacing: 0.3em;
+    }
+
+    /* ── BUILD SECTION ── */
+    .build-section {
+      padding: 5rem 2rem 7rem;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .build-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+      text-align: center;
+    }
+
+    .build-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 300;
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 1rem;
+      line-height: 1.15;
+    }
+
+    .build-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    /* ── STEP ── */
+    .step {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      padding: 4rem 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .step:first-of-type { border-top: none; }
+
+    .step.flip { direction: rtl; }
+    .step.flip > * { direction: ltr; }
+
+    .step-text {}
+
+    .step-num {
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.7rem;
+    }
+
+    .step-text h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+      font-weight: 300;
+      color: var(--ink);
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .step-text p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.9;
+      margin-bottom: 0.9rem;
+    }
+
+    .step-text p strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* ── SVG ILLUSTRATION ── */
+    .step-illustration {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .illustration-wrap {
+      position: relative;
+      width: 320px;
+      height: 320px;
+    }
+
+    .illustration-wrap svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ── ANNOTATION LABELS ── */
+    .annot {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      fill: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .annot-gold {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px;
+      fill: var(--gold);
+      font-style: italic;
+    }
+
+    /* ── NEXT PAGE ── */
+    .next-section {
+      background: var(--soft);
+      border-top: 1px solid var(--border);
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .next-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+
+    .next-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 300;
+      color: var(--ink);
+      margin-bottom: 1.2rem;
+    }
+
+    .next-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 420px;
+      margin: 0 auto 2rem;
+      line-height: 1.8;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.85rem 2.2rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      transition: all 0.25s;
+    }
+
+    .btn:hover {
+      background: var(--gold);
+      color: var(--cream);
+    }
+
+    /* ── DANCE OF POWER WAVE ── */
+    .wave-finale {
+      max-width: 860px; margin: 0 auto;
+      padding: 5rem 2rem 4rem;
+      border-top: 1px solid var(--border);
+    }
+    .wave-finale-eyebrow { font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+    .wave-finale-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 300; color: var(--ink); margin-bottom: 0.8rem; line-height: 1.2; }
+    .wave-finale-intro { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2vw, 1.15rem); font-style: italic; font-weight: 300; color: var(--muted); margin-bottom: 2.5rem; line-height: 1.8; }
+    .wave-diagram { width: 100%; overflow-x: auto; }
+    .wave-diagram svg { width: 100%; min-width: 420px; }
+    .wave-key { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 1.8rem; }
+    .wave-key-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.7rem; color: var(--muted); }
+    .wave-key-swatch { width: 20px; height: 2.5px; border-radius: 2px; }
+
+    /* ── SPIRAL NOTE ── */
+    .spiral-note {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 6rem 2rem;
+    }
+    .spiral-note-inner { max-width: 700px; margin: 0 auto; }
+    .spiral-eyebrow { font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; opacity: 0.8; }
+    .spiral-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 300; color: var(--cream); margin-bottom: 2.5rem; line-height: 1.15; }
+    .spiral-body p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.2rem); font-weight: 300; line-height: 1.9; color: rgba(250,248,244,0.82); margin-bottom: 1.4rem; }
+    .spiral-body strong { color: var(--gold); font-weight: 400; }
+    .spiral-close { border-top: 1px solid rgba(250,248,244,0.1); padding-top: 1.4rem; color: rgba(250,248,244,0.6) !important; font-style: italic; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    footer p { font-size: 0.73rem; color: var(--muted); }
+    footer a { color: var(--gold); text-decoration: none; }
+
+    /* ── STAR STORY ── */
+    .star-story {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 7rem 2rem 6rem;
+      position: relative;
+    }
+
+    .story-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .story-eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+
+    .story-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--cream);
+      margin-bottom: 3rem;
+    }
+
+    .story-title em {
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    .story-body p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2vw, 1.22rem);
+      font-weight: 300;
+      line-height: 1.95;
+      color: #d4cfc8;
+      margin-bottom: 1.6rem;
+    }
+
+    .story-body p strong {
+      color: var(--cream);
+      font-weight: 400;
+    }
+
+    .story-rule {
+      text-align: center;
+      color: var(--gold);
+      opacity: 0.5;
+      font-size: 0.85rem;
+      letter-spacing: 0.5em;
+      margin: 2.5rem 0;
+    }
+
+    .story-close {
+      font-style: italic;
+      color: var(--gold) !important;
+      font-size: clamp(1.1rem, 2.2vw, 1.3rem) !important;
+      padding-top: 0.5rem;
+      border-top: 1px solid rgba(201, 168, 76, 0.25);
+      margin-top: 2rem;
+    }
+
+    @media (max-width: 700px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .step { grid-template-columns: 1fr; gap: 2rem; }
+      .step.flip { direction: ltr; }
+      .illustration-wrap { width: 260px; height: 260px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo">ClarityMap</a>
+  <ul class="nav-links">
+    <li><a href="perspective.html" class="active">Perspective</a></li>
+    <li><a href="zodiac.html">Zodiac</a></li>
+    <li><a href="observations.html">Observations</a></li>
+    <li><a href="about.html">The Traveller</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HEADER -->
+<header class="page-header">
+  <p class="page-eyebrow">The Foundation</p>
+  <h1 class="page-title">The Perspective</h1>
+  <p class="page-intro">Before the signs, the symbols, the myths — there is a shape. And that shape is enough to explain almost everything.</p>
+</header>
+
+<!-- THE STAR STORY -->
+<section class="star-story">
+  <div class="story-inner">
+
+    <p class="story-eyebrow">The Star Story</p>
+    <h2 class="story-title">Before the Signs,<br/><em>there was a journey.</em></h2>
+
+    <div class="story-body">
+
+      <p>
+        Somewhere in this galaxy there was a solar system dying. Its sun had grown old and was swelling — slowly at first, then faster, consuming its inner planets one by one. But one planet had an unusual orbit, elliptical rather than circular, and as the sun expanded, that orbit carried it further and further from the heat on each pass. Until one day it did not come back.
+      </p>
+
+      <p>
+        It escaped. Not by force, but by the quiet logic of its own path. And then it was alone.
+      </p>
+
+      <p>
+        This was the first Gemini. A planet alive with a warm core, travelling through the galaxy without a sun to orbit, without a system to belong to. It moved through the dark observing other solar systems — complete, ordered, full of their own logic — and it had none of that. It was neither here nor there. It belonged everywhere and nowhere. It watched. It wandered. It waited.
+      </p>
+
+      <div class="story-rule">✦</div>
+
+      <p>
+        Eventually it found our solar system. It was not much to look at. Quiet. Lifeless. The planets moved in their predictable circles and nothing happened.
+      </p>
+
+      <p>
+        The wanderer came in at exactly the right angle — the only angle that could have done what it did. As it passed Uranus, it came close enough to tip that planet permanently on its side. Uranus has been rolling along ever since, its poles facing the sun in turn, a record of the encounter written into its axial tilt for anyone who looks.
+      </p>
+
+      <p>
+        Mars noticed it. Mars, ever impulsive, tried to follow.
+      </p>
+
+      <p>
+        The wanderer's gravity brushed against a planet that shared Earth's orbit — a twin, a sister, a shadow of what Earth might have been. That planet moved. And when it moved, it hit the Earth.
+      </p>
+
+      <p>
+        The collision was total. The two cores merged. The impact hurled so much material into orbit that it gathered itself into a sphere. This is the Moon — born from the end of Earth's twin, shaped from the debris of a collision that should have ended everything but instead made everything possible.
+      </p>
+
+      <div class="story-rule">✦</div>
+
+      <p>
+        The wanderer was not finished. As it swung through the inner system, it came close to Mercury — too close. It stripped the outer layers clean away, taking Mercury's crust and mantle for its own and leaving behind only a dense, oversized core spinning in a broken orbit, naked and chaotic, a planet that barely survived the meeting.
+      </p>
+
+      <p>
+        And then the wanderer settled. It found an orbit of almost perfect circularity, closer to the sun than Earth, smooth and regular and unassuming. To a casual observer it looked like it had always been there, just another planet in its place. We call it <strong>Venus.</strong>
+      </p>
+
+      <p>
+        Venus is the first Gemini. The wandering planet that crossed the galaxy alone, observed everything, belonged to nothing — and then remade this entire solar system in the process of finding a home. It came to rest wearing Mercury's skin, hiding in a perfect orbit. But it could not hide everything. It spins backwards. Every other planet in this system turns in the same direction. Every one except Venus. The first Gemini, giving itself away to anyone who knows what to look for.
+      </p>
+
+      <div class="story-rule">✦</div>
+
+      <p>
+        The end of the Gemini collision is where Cancer begins.
+      </p>
+
+      <p>
+        The Earth — reformed, remade, its core deepened by the merger — now had a Moon. That Moon pulled the oceans into tides. The tides created rhythm. The new axial tilt created seasons. The seasons created cycles. And in the dark, in the warmth of the deep water, sheltered and rocked by those rhythms, life began to build itself quietly upward.
+      </p>
+
+      <p>
+        Hidden. Constructive. At the beginning. Dark water, warm core, slow patient accumulation in the interior of things.
+      </p>
+
+      <p class="story-close">
+        Cancer. The first life. The first sign that builds rather than destroys — and it began in the dark, as all real building does.
+      </p>
+
+    </div>
+  </div>
+</section>
+
+<!-- FRACTAL EXPLAINER -->
+<section class="prose-wrap">
+  <h2>What is a <em>fractal?</em></h2>
+  <p>
+    A fractal is a pattern that <strong>repeats itself at every scale.</strong> Zoom in, and you find the same shape. Zoom out, and it's still there. The closer you look, the more it unfolds — never fully resolving, never becoming simpler.
+  </p>
+  <p>
+    You already know fractals. The branching of a tree is a fractal — the way a branch splits is the same as the way the whole tree splits. The veins in a leaf. The path of a river seen from above. The way a coastline looks the same whether you're standing on it or viewing it from space.
+  </p>
+
+  <div class="prose-pull">
+    A fractal is nature's way of doing a lot with a little. One simple rule, repeated, produces infinite complexity.
+  </div>
+
+  <p>
+    The word itself comes from the Latin <em>fractus</em> — broken, fragmented. But that's misleading. Fractals aren't broken. They're <strong>self-similar.</strong> The part looks like the whole. The detail echoes the structure.
+  </p>
+  <p>
+    This matters because once you start seeing fractals, you see them everywhere: in markets, in families, in the way ideas spread, in the structure of stories. The same patterns, at different scales, in different materials.
+  </p>
+  <p>
+    The zodiac, as we'll build it here, is one of the oldest fractal maps humans ever made — a way of encoding the patterns of human nature into a repeating, self-referencing wheel.
+  </p>
+  <p>
+    But before the wheel, there is just a line. And before the line, there is just a point.
+  </p>
+  <p>Let's build it.</p>
+</section>
+
+<div class="rule"><span>✦</span></div>
+
+<!-- BUILD THE FRACTAL -->
+<section class="build-section">
+  <p class="build-label">Step by Step</p>
+  <h2 class="build-title">Building the Zodiac Fractal</h2>
+  <p class="build-subtitle">Every complex pattern begins with the simplest possible thing.</p>
+
+  <!-- STEP 1: THE CIRCLE -->
+  <div class="step">
+
+    <div class="step-text">
+      <p class="step-num">Step 01 — The Circle</p>
+      <h3>A beginning.<br/>An end.<br/>The same point.</h3>
+      <p>
+        We start with a circle. Not because it's complicated — but because it's the most complete shape there is.
+      </p>
+      <p>
+        A circle has no corners, no hierarchy, no top or bottom. Every point on it is exactly as far from the centre as every other. It is, in this sense, perfectly fair.
+      </p>
+      <p>
+        But a circle on its own tells us nothing about <em>where</em> we are on it. So we mark a single point — at the <strong>9 o'clock position.</strong> The left. The place where things begin.
+      </p>
+      <p>
+        This is both the start and the end of the journey. The same point. That is the first fractal idea: <strong>the ending is the beginning.</strong> The cycle returns to where it started — but you are not the same as when you left.
+      </p>
+      <p>
+        In the zodiac, this point is where Aries begins. The moment the sun crosses the celestial equator heading north. The first breath. The vernal equinox. Zero degrees.
+      </p>
+    </div>
+
+    <div class="step-illustration">
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+          <!-- Faint guide rings -->
+          <circle cx="160" cy="160" r="130" stroke="#e2ddd6" stroke-width="0.5" stroke-dasharray="3 5"/>
+          <circle cx="160" cy="160" r="100" stroke="#e2ddd6" stroke-width="0.5" stroke-dasharray="2 6"/>
+
+          <!-- Centre dot -->
+          <circle cx="160" cy="160" r="2.5" fill="#c9a84c" opacity="0.4"/>
+
+          <!-- Main circle — drawn with a gap at the start/end point (9 o'clock = left = 180°) -->
+          <!-- Full circle first, slightly muted -->
+          <circle cx="160" cy="160" r="118" stroke="#d4cfc8" stroke-width="1.2"/>
+
+          <!-- Highlighted arc — the journey (almost full circle, 10° to 350° going clockwise from 9 o'clock) -->
+          <!--
+            9 o'clock = angle 180° in standard coords
+            Start of visible arc: 180° + 5° = 185°  → in SVG coords
+            End of visible arc:   180° - 5° = 175°
+            We draw from 185° to 175° going clockwise (the long way round)
+
+            SVG arc: cx+r*cos(angle), cy+r*sin(angle)
+            185° → cos(185°)=-0.9962, sin(185°)=-0.0872 → 160+118*(-0.9962)=42.5, 160+118*(-0.0872)=149.7
+            175° → cos(175°)=-0.9962, sin(175°)=+0.0872 → 160+118*(-0.9962)=42.5, 160+118*(+0.0872)=170.3
+          -->
+          <path
+            d="M 42.5 149.7
+               A 118 118 0 1 1 42.5 170.3"
+            stroke="#1a1814"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            fill="none"
+          />
+
+          <!-- The gap / point at 9 o'clock — a small open notch -->
+          <!-- Vertical gap line showing start/end -->
+          <line x1="42" y1="148" x2="42" y2="172" stroke="#c9a84c" stroke-width="0.8" stroke-dasharray="2 3"/>
+
+          <!-- START/END DOT at 9 o'clock (x = 160-118 = 42, y = 160) -->
+          <circle cx="42" cy="160" r="5.5" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.5"/>
+          <circle cx="42" cy="160" r="2" fill="#c9a84c"/>
+
+          <!-- Arrow showing direction of travel — anticlockwise -->
+          <!-- Placed at 7 o'clock area: 210° clockwise from 12 = sin(210°)=-0.5, cos(210°)=-0.866 -->
+          <!-- x = 160 + 118*sin(210°) = 160 - 59 = 101, y = 160 - 118*cos(210°) = 160 + 102 = 262 -->
+          <!-- Anticlockwise tangent at 7 o'clock points toward 6 o'clock = right and slightly down = rotate ~30° -->
+          <g transform="translate(101, 258) rotate(30)">
+            <path d="M -8 0 L 8 0 M 4 -4 L 8 0 L 4 4" stroke="#c9a84c" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.7"/>
+          </g>
+
+          <!-- Centre cross-hair (very faint) -->
+          <line x1="160" y1="140" x2="160" y2="148" stroke="#e2ddd6" stroke-width="0.8"/>
+          <line x1="152" y1="160" x2="170" y2="160" stroke="#e2ddd6" stroke-width="0.8"/>
+
+          <!-- Labels -->
+          <!-- "Start / End" label -->
+          <text x="55" y="155" class="annot" text-anchor="start" font-size="10" fill="#c9a84c" font-family="Cormorant Garamond, serif" font-style="italic">Start · End</text>
+
+          <!-- Degree label -->
+          <text x="55" y="170" class="annot" text-anchor="start" font-size="9" fill="#7a746a" font-family="Inter, sans-serif">0°</text>
+
+          <!-- Centre label -->
+          <text x="160" y="166" class="annot" text-anchor="middle" font-size="9" fill="#c0b8ae" font-family="Inter, sans-serif" letter-spacing="0.1em">CENTRE</text>
+
+          <!-- Direction label -->
+          <text x="220" y="60" class="annot" text-anchor="middle" font-size="9" fill="#7a746a" font-family="Inter, sans-serif" letter-spacing="0.08em">direction</text>
+          <text x="220" y="72" class="annot" text-anchor="middle" font-size="9" fill="#7a746a" font-family="Inter, sans-serif" letter-spacing="0.08em">of travel</text>
+
+          <!-- Radius line (faint, to show the circle has a centre) -->
+          <line x1="160" y1="160" x2="42" y2="160" stroke="#e2ddd6" stroke-width="0.8" stroke-dasharray="3 4"/>
+
+          <!-- Faint degree ticks at 12 equal intervals -->
+          <g stroke="#e2ddd6" stroke-width="0.8">
+            <!-- 12 ticks, radius from 112 to 118 -->
+            <line x1="160" y1="42" x2="160" y2="48"/>      <!-- 12 o'clock -->
+            <line x1="219.1" y1="60.9" x2="214.9" y2="67.2"/> <!-- 1 o'clock -->
+            <line x1="257.1" y1="100.9" x2="252.9" y2="107.2"/> <!-- 2 o'clock -->
+            <line x1="278" y1="160" x2="272" y2="160"/>    <!-- 3 o'clock -->
+            <line x1="257.1" y1="219.1" x2="252.9" y2="212.8"/>
+            <line x1="219.1" y1="259.1" x2="214.9" y2="252.8"/>
+            <line x1="160" y1="278" x2="160" y2="272"/>    <!-- 6 o'clock -->
+            <line x1="100.9" y1="259.1" x2="105.1" y2="252.8"/>
+            <line x1="62.9" y1="219.1" x2="67.1" y2="212.8"/>
+            <!-- 9 o'clock tick hidden — that's our marked point -->
+            <line x1="62.9" y1="100.9" x2="67.1" y2="107.2"/>
+            <line x1="100.9" y1="60.9" x2="105.1" y2="67.2"/>
+          </g>
+
+        </svg>
+      </div>
+    </div>
+
+  </div>
+  <!-- END STEP 1 -->
+
+  <!-- STEP 2: THE DIAMETER -->
+  <div class="step flip">
+
+    <div class="step-text">
+      <p class="step-num">Step 02 — The First Diameter</p>
+      <h3>One line.<br/>Light and dark.<br/>The first pair.</h3>
+      <p>
+        We draw the first line through the centre — horizontal, from the start point at 9 o'clock straight across to 3 o'clock. The circle now has two halves: <strong>light</strong> above and <strong>dark</strong> below.
+      </p>
+      <p>
+        This is the most ancient division. Every culture that has ever looked up at the sky has noticed it: the world is split between day and night, visible and hidden, that which is seen and that which is not.
+      </p>
+      <p>
+        Light does not mean good. Dark does not mean bad. These are not moral categories. Light simply means what is out in the open — active, expressive, facing outward. Dark means what is interior — receptive, hidden, turned inward.
+      </p>
+      <p>
+        Notice that the start point at 9 o'clock sits exactly on the line between them. It belongs to neither half alone. The beginning and end of the cycle lives at the boundary — where light and dark meet.
+      </p>
+    </div>
+
+    <div class="step-illustration">
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+          <!-- Faint guide rings -->
+          <circle cx="160" cy="160" r="130" stroke="#e2ddd6" stroke-width="0.5" stroke-dasharray="3 5"/>
+          <circle cx="160" cy="160" r="100" stroke="#e2ddd6" stroke-width="0.5" stroke-dasharray="2 6"/>
+
+          <!-- UPPER half — light (warm cream) -->
+          <path d="M 42 160 A 118 118 0 0 1 278 160 L 160 160 Z" fill="#f5e8c0" opacity="0.35"/>
+
+          <!-- LOWER half — dark (soft ink) -->
+          <path d="M 42 160 A 118 118 0 0 0 278 160 L 160 160 Z" fill="#2a2420" opacity="0.07"/>
+
+          <!-- Main circle -->
+          <circle cx="160" cy="160" r="118" stroke="#1a1814" stroke-width="1.6" fill="none"/>
+
+          <!-- THE FIRST DIAMETER — horizontal, 9 o'clock to 3 o'clock -->
+          <line x1="42" y1="160" x2="278" y2="160" stroke="#1a1814" stroke-width="1.4"/>
+
+          <!-- 3 o'clock point -->
+          <circle cx="278" cy="160" r="4.5" fill="#faf8f4" stroke="#7a746a" stroke-width="1.2"/>
+
+          <!-- Centre dot -->
+          <circle cx="160" cy="160" r="3" fill="#c9a84c" opacity="0.5"/>
+
+          <!-- Start/End dot — 9 o'clock -->
+          <circle cx="42" cy="160" r="5.5" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.5"/>
+          <circle cx="42" cy="160" r="2" fill="#c9a84c"/>
+
+          <!-- 12 interval ticks -->
+          <g stroke="#d4cfc8" stroke-width="0.8">
+            <line x1="160" y1="42"  x2="160" y2="50"/>
+            <line x1="219" y1="61"  x2="215" y2="68"/>
+            <line x1="257" y1="101" x2="253" y2="107"/>
+            <line x1="257" y1="219" x2="253" y2="213"/>
+            <line x1="219" y1="259" x2="215" y2="253"/>
+            <line x1="160" y1="278" x2="160" y2="270"/>
+            <line x1="101" y1="259" x2="105" y2="253"/>
+            <line x1="63"  y1="219" x2="67"  y2="213"/>
+            <line x1="63"  y1="101" x2="67"  y2="107"/>
+            <line x1="101" y1="61"  x2="105" y2="68"/>
+          </g>
+
+          <!-- LIGHT label — upper half -->
+          <text x="160" y="112" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="14" fill="#9a7a1a">light</text>
+          <text x="160" y="127" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#b89a3a" letter-spacing="0.14em">visible · outward · active</text>
+
+          <!-- DARK label — lower half -->
+          <text x="160" y="200" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="14" fill="#4a4040">dark</text>
+          <text x="160" y="215" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7a706a" letter-spacing="0.14em">hidden · inward · receptive</text>
+
+          <!-- Start/End label -->
+          <text x="30" y="152" text-anchor="end" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#c9a84c">Start · End</text>
+          <text x="30" y="164" text-anchor="end" font-family="Inter, sans-serif" font-size="8" fill="#7a746a">0°</text>
+
+          <!-- 180° label -->
+          <text x="292" y="156" text-anchor="start" font-family="Inter, sans-serif" font-size="8" fill="#7a746a">180°</text>
+
+        </svg>
+      </div>
+    </div>
+
+  </div>
+  <!-- END STEP 2 -->
+
+  <!-- STEP 3: THE SECOND DIAMETER — constructive/destructive -->
+  <div class="step">
+
+    <div class="step-text">
+      <p class="step-num">Step 03 — The Second Diameter</p>
+      <h3>A second line.<br/>Constructive and destructive.<br/>You cannot have one without the other.</h3>
+      <p>
+        Now we draw a second line — vertical, from 12 o'clock straight down to 6 o'clock, crossing the first. The circle now has four sections, but first notice what the new line has done to the two halves it created.
+      </p>
+      <p>
+        The <strong>left half is destructive.</strong> The <strong>right half is constructive.</strong>
+      </p>
+      <p>
+        Notice where our start point sits — at 9 o'clock, in the destructive half. The cycle does not begin with building. It begins with clearing. Before anything new can take form, something first has to be released, broken down, returned to its elements.
+      </p>
+      <p>
+        This is uncomfortable for most people. We want to begin in the constructive half. We want to build, grow, create. But the circle is honest: <em>you arrive in the destructive half.</em> You begin there. And you end there.
+      </p>
+      <p>
+        Take away the destructive half and nothing can ever be renewed. Take away the constructive half and nothing ever gets made. They are not opposites at war. They are partners — each one making the other possible.
+      </p>
+      <p>
+        We now have two lines crossing at the centre, four distinct regions, and the beginnings of a structure that will keep dividing — each time revealing more, each time staying true to the same simple rules. That is the fractal at work.
+      </p>
+    </div>
+
+    <div class="step-illustration">
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+          <!-- Faint guide rings -->
+          <circle cx="160" cy="160" r="130" stroke="#e2ddd6" stroke-width="0.5" stroke-dasharray="3 5"/>
+          <circle cx="160" cy="160" r="100" stroke="#e2ddd6" stroke-width="0.5" stroke-dasharray="2 6"/>
+
+          <!-- FOUR QUADRANT FILLS -->
+          <!-- Top-left: light + destructive -->
+          <path d="M 160 160 L 42 160 A 118 118 0 0 1 160 42 Z" fill="#c9a84c" opacity="0.08"/>
+          <!-- Top-right: light + constructive -->
+          <path d="M 160 160 L 160 42 A 118 118 0 0 1 278 160 Z" fill="#5a7a52" opacity="0.09"/>
+          <!-- Bottom-right: dark + constructive -->
+          <path d="M 160 160 L 278 160 A 118 118 0 0 1 160 278 Z" fill="#5a7a52" opacity="0.05"/>
+          <!-- Bottom-left: dark + destructive -->
+          <path d="M 160 160 L 160 278 A 118 118 0 0 1 42 160 Z" fill="#9a5a4a" opacity="0.08"/>
+
+          <!-- Main circle -->
+          <circle cx="160" cy="160" r="118" stroke="#1a1814" stroke-width="1.6" fill="none"/>
+
+          <!-- FIRST DIAMETER — horizontal (light/dark) — carried forward from Step 02 -->
+          <line x1="42" y1="160" x2="278" y2="160" stroke="#1a1814" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.4"/>
+
+          <!-- SECOND DIAMETER — vertical (constructive/destructive) — new this step -->
+          <line x1="160" y1="42" x2="160" y2="278" stroke="#1a1814" stroke-width="1.5"/>
+
+          <!-- 12 o'clock point -->
+          <circle cx="160" cy="42" r="4" fill="#faf8f4" stroke="#7a746a" stroke-width="1.2"/>
+          <!-- 6 o'clock point -->
+          <circle cx="160" cy="278" r="4" fill="#faf8f4" stroke="#7a746a" stroke-width="1.2"/>
+          <!-- 3 o'clock point (from step 2, faded) -->
+          <circle cx="278" cy="160" r="3.5" fill="#faf8f4" stroke="#c0b8ae" stroke-width="1"/>
+
+          <!-- Centre dot -->
+          <circle cx="160" cy="160" r="3.5" fill="#c9a84c" opacity="0.6"/>
+
+          <!-- Start/End dot — 9 o'clock -->
+          <circle cx="42" cy="160" r="5.5" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.5"/>
+          <circle cx="42" cy="160" r="2" fill="#c9a84c"/>
+
+          <!-- 12 interval ticks -->
+          <g stroke="#d4cfc8" stroke-width="0.8">
+            <line x1="219" y1="61"  x2="215" y2="68"/>
+            <line x1="257" y1="101" x2="253" y2="107"/>
+            <line x1="257" y1="219" x2="253" y2="213"/>
+            <line x1="219" y1="259" x2="215" y2="253"/>
+            <line x1="101" y1="259" x2="105" y2="253"/>
+            <line x1="63"  y1="219" x2="67"  y2="213"/>
+            <line x1="63"  y1="101" x2="67"  y2="107"/>
+            <line x1="101" y1="61"  x2="105" y2="68"/>
+          </g>
+
+          <!-- LIGHT / DARK labels (carried, faded) -->
+          <text x="230" y="88" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#b89a3a" opacity="0.6">light</text>
+          <text x="230" y="240" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#7a706a" opacity="0.6">dark</text>
+
+          <!-- DESTRUCTIVE label — left half -->
+          <text x="82" y="155" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="12" fill="#9a5a4a">destructive</text>
+          <text x="82" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-size="7.5" fill="#c08878" letter-spacing="0.08em">releases · clears</text>
+
+          <!-- CONSTRUCTIVE label — right half -->
+          <text x="238" y="155" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="12" fill="#5a7a52">constructive</text>
+          <text x="238" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-size="7.5" fill="#8aaa82" letter-spacing="0.08em">builds · gathers</text>
+
+          <!-- Start/End label -->
+          <text x="30" y="152" text-anchor="end" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#c9a84c">Start · End</text>
+          <text x="30" y="164" text-anchor="end" font-family="Inter, sans-serif" font-size="8" fill="#7a746a">0°</text>
+
+        </svg>
+      </div>
+    </div>
+
+  </div>
+  <!-- END STEP 3 -->
+
+  <!-- STEP 4: THE FOUR QUADRANTS -->
+  <div class="step flip">
+
+    <div class="step-text">
+      <p class="step-num">Step 04 — The Four Quadrants</p>
+      <h3>Two lines.<br/>Four regions.<br/>Every possibility covered.</h3>
+      <p>
+        Two lines crossing at the centre have given us four distinct regions. Each one is a unique combination of the two polarities we have already named. No two quadrants are the same. Together, they cover every possibility.
+      </p>
+      <p>
+        The wheel moves anticlockwise. Starting at 9 o'clock and travelling downward, the journey passes through each quadrant in this order:
+      </p>
+      <p>
+        <strong>Dark + Destructive.</strong> This is where you begin. Hidden release — things dissolving internally, invisibly, before anything new can form. The letting go that happens in the deep before it shows on the surface. Most people do not want to start here. The circle insists on it.
+      </p>
+      <p>
+        <strong>Dark + Constructive.</strong> Still beneath the surface, but now building. Hidden accumulation — gathering strength quietly, consolidating, preparing. The seed underground. The work nobody sees yet. This is where potential lives before it becomes visible.
+      </p>
+      <p>
+        <strong>Light + Constructive.</strong> The emergence. Things being made in the open — growing, expanding, showing themselves to the world. The most recognisable kind of energy: visible, outward, in motion. This is the half of the circle most people are trying to reach.
+      </p>
+      <p>
+        <strong>Light + Destructive.</strong> Visible release. Things ending openly — in plain sight, in full awareness. The clearing you can watch happen. The cycle completes, and returns to the start point — ready to descend again.
+      </p>
+      <p>
+        This is already a complete map. Every situation, every person, every moment in a cycle can be placed in one of these four regions. Not as a judgement — just as a location. <em>Where are you on the circle right now?</em>
+      </p>
+    </div>
+
+    <div class="step-illustration">
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+          <!-- Faint guide ring -->
+          <circle cx="160" cy="160" r="130" stroke="#e2ddd6" stroke-width="0.5" stroke-dasharray="3 5"/>
+
+          <!-- FOUR QUADRANT FILLS -->
+          <!-- Top-left: light + destructive -->
+          <path d="M 160 160 L 42 160 A 118 118 0 0 1 160 42 Z" fill="#c9a84c" opacity="0.11"/>
+          <!-- Top-right: light + constructive -->
+          <path d="M 160 160 L 160 42 A 118 118 0 0 1 278 160 Z" fill="#5a7a52" opacity="0.13"/>
+          <!-- Bottom-right: dark + constructive -->
+          <path d="M 160 160 L 278 160 A 118 118 0 0 1 160 278 Z" fill="#4a6a5a" opacity="0.1"/>
+          <!-- Bottom-left: dark + destructive -->
+          <path d="M 160 160 L 160 278 A 118 118 0 0 1 42 160 Z" fill="#9a5a4a" opacity="0.12"/>
+
+          <!-- Main circle -->
+          <circle cx="160" cy="160" r="118" stroke="#1a1814" stroke-width="1.6" fill="none"/>
+
+          <!-- FIRST DIAMETER — horizontal (carried forward, faded) -->
+          <line x1="42" y1="160" x2="278" y2="160" stroke="#1a1814" stroke-width="1" stroke-dasharray="4 3" opacity="0.3"/>
+          <!-- SECOND DIAMETER — vertical (carried forward, faded) -->
+          <line x1="160" y1="42" x2="160" y2="278" stroke="#1a1814" stroke-width="1" stroke-dasharray="4 3" opacity="0.3"/>
+
+          <!-- Quadrant arc highlights — anticlockwise order: sweep-flag=0 for anticlockwise arcs -->
+          <!-- 1st: dark+destructive — 9 o'clock down to 6 o'clock (anticlockwise) -->
+          <path d="M 42 160 A 118 118 0 0 0 160 278"  stroke="#9a5a4a" stroke-width="2.2" fill="none" opacity="0.5"/>
+          <!-- 2nd: dark+constructive — 6 o'clock to 3 o'clock (anticlockwise) -->
+          <path d="M 160 278 A 118 118 0 0 0 278 160" stroke="#4a6a5a" stroke-width="2.2" fill="none" opacity="0.5"/>
+          <!-- 3rd: light+constructive — 3 o'clock up to 12 o'clock (anticlockwise) -->
+          <path d="M 278 160 A 118 118 0 0 0 160 42"  stroke="#5a7a52" stroke-width="2.2" fill="none" opacity="0.5"/>
+          <!-- 4th: light+destructive — 12 o'clock back to 9 o'clock (anticlockwise) -->
+          <path d="M 160 42 A 118 118 0 0 0 42 160"   stroke="#c9a84c" stroke-width="2.2" fill="none" opacity="0.5"/>
+
+          <!-- Anticlockwise direction arrow at 7 o'clock -->
+          <g transform="translate(101, 258) rotate(30)">
+            <path d="M -7 0 L 7 0 M 3 -3.5 L 7 0 L 3 3.5" stroke="#c9a84c" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.6"/>
+          </g>
+
+          <!-- Axis endpoint dots -->
+          <circle cx="160" cy="42"  r="3.5" fill="#faf8f4" stroke="#7a746a" stroke-width="1.2"/>
+          <circle cx="278" cy="160" r="3.5" fill="#faf8f4" stroke="#7a746a" stroke-width="1.2"/>
+          <circle cx="160" cy="278" r="3.5" fill="#faf8f4" stroke="#7a746a" stroke-width="1.2"/>
+
+          <!-- Centre -->
+          <circle cx="160" cy="160" r="4" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.2"/>
+          <circle cx="160" cy="160" r="1.8" fill="#c9a84c"/>
+
+          <!-- Start/End dot — 9 o'clock -->
+          <circle cx="42" cy="160" r="5.5" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.5"/>
+          <circle cx="42" cy="160" r="2" fill="#c9a84c"/>
+
+          <!-- Interval ticks -->
+          <g stroke="#d4cfc8" stroke-width="0.8">
+            <line x1="219" y1="61"  x2="215" y2="68"/>
+            <line x1="257" y1="101" x2="253" y2="107"/>
+            <line x1="257" y1="219" x2="253" y2="213"/>
+            <line x1="219" y1="259" x2="215" y2="253"/>
+            <line x1="101" y1="259" x2="105" y2="253"/>
+            <line x1="63"  y1="219" x2="67"  y2="213"/>
+            <line x1="63"  y1="101" x2="67"  y2="107"/>
+            <line x1="101" y1="61"  x2="105" y2="68"/>
+          </g>
+
+          <!-- QUADRANT LABELS -->
+          <text x="90" y="116" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#9a7a1a">light</text>
+          <text x="90" y="129" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#9a5a4a">destructive</text>
+
+          <text x="230" y="116" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#9a7a1a">light</text>
+          <text x="230" y="129" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#5a7a52">constructive</text>
+
+          <text x="230" y="196" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#4a4040">dark</text>
+          <text x="230" y="209" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#4a6a5a">constructive</text>
+
+          <text x="90" y="196" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#4a4040">dark</text>
+          <text x="90" y="209" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#9a5a4a">destructive</text>
+
+          <!-- Start label -->
+          <text x="30" y="152" text-anchor="end" font-family="Cormorant Garamond, serif" font-style="italic" font-size="9" fill="#c9a84c">Start · End</text>
+          <text x="30" y="163" text-anchor="end" font-family="Inter, sans-serif" font-size="7.5" fill="#7a746a">0°</text>
+
+          <!-- Centre question -->
+          <text x="160" y="156" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="9" fill="#c9a84c" opacity="0.8">where</text>
+          <text x="160" y="168" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="9" fill="#c9a84c" opacity="0.8">are you?</text>
+
+        </svg>
+      </div>
+    </div>
+
+  </div>
+  <!-- END STEP 4 -->
+
+  <!-- STEP 5: THE THREE — a circle divided into three -->
+  <div class="step">
+
+    <div class="step-text">
+      <p class="step-num">Step 05 — The Three</p>
+      <h3>One circle.<br/>Three equal parts.<br/>A complete pattern.</h3>
+      <p>
+        Before we overlay the three onto the four, we need to understand it on its own. A circle divided into three equal sections of 120° each — and each section carries three qualities at once.
+      </p>
+      <p>
+        The <strong>beginning</strong> faces the future. It is oriented forward — toward what has not yet happened. Its energy is <strong>masculine</strong> in the oldest sense of that word: initiating, directional, moving into the unknown. It acts before it knows the outcome.
+      </p>
+      <p>
+        The <strong>middle</strong> is fully present. It is not rushing toward what comes next or trailing what came before — it is here, in this moment, engaged. The word for this quality is <strong>participant.</strong> It holds both masculine and feminine simultaneously — it is <strong>androgynous,</strong> the place where the two meet and become one action.
+      </p>
+      <p>
+        The <strong>end</strong> faces the past. It is completing, integrating, drawing the thread back through what has already happened. Its energy is <strong>feminine</strong> in the oldest sense: receptive, reflective, returning things to their source. It knows the outcome because it has lived it.
+      </p>
+      <p>
+        These three qualities — future/present/past, masculine/androgynous/feminine — describe the abstract rhythm of any three-beat cycle. When this pattern is applied to the full wheel, one sign will occupy a position unlike all the others: the point where the end of the feminine meets the beginning of the masculine. That meeting point — the zero — is the only truly androgynous position on the wheel.
+      </p>
+    </div>
+
+    <div class="step-illustration">
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+          <!--
+            Three sectors anticlockwise from 9 o'clock (start point at left):
+            9 o'clock     = (42, 160)
+            5 o'clock area = (219, 262)  [120° anticlockwise from 9]
+            1 o'clock area = (219, 58)   [240° anticlockwise from 9]
+            sweep-flag=0 = anticlockwise in SVG
+          -->
+
+          <!-- Sector 1: beginning / future / masculine — 9→5 o'clock area -->
+          <path d="M 160 160 L 42 160 A 118 118 0 0 0 219 262 Z" fill="#5a6a8a" opacity="0.13"/>
+
+          <!-- Sector 2: middle / present / participant / androgynous — 5→1 o'clock area -->
+          <path d="M 160 160 L 219 262 A 118 118 0 0 0 219 58 Z" fill="#c9a84c" opacity="0.13"/>
+
+          <!-- Sector 3: end / past / feminine — 1 o'clock area→9 -->
+          <path d="M 160 160 L 219 58 A 118 118 0 0 0 42 160 Z" fill="#8a5a6a" opacity="0.12"/>
+
+          <!-- Main circle -->
+          <circle cx="160" cy="160" r="118" stroke="#1a1814" stroke-width="1.6" fill="none"/>
+
+          <!-- Three radii from centre to division points -->
+          <line x1="160" y1="160" x2="42"  y2="160" stroke="#1a1814" stroke-width="1.2" opacity="0.5"/>
+          <line x1="160" y1="160" x2="219" y2="262" stroke="#1a1814" stroke-width="1.2"/>
+          <line x1="160" y1="160" x2="219" y2="58"  stroke="#1a1814" stroke-width="1.2"/>
+
+          <!-- Arc highlights, one per sector, anticlockwise -->
+          <path d="M 42 160 A 118 118 0 0 0 219 262" stroke="#5a6a8a" stroke-width="2.5" fill="none" opacity="0.6"/>
+          <path d="M 219 262 A 118 118 0 0 0 219 58"  stroke="#c9a84c" stroke-width="2.5" fill="none" opacity="0.6"/>
+          <path d="M 219 58 A 118 118 0 0 0 42 160"   stroke="#8a5a6a" stroke-width="2.5" fill="none" opacity="0.6"/>
+
+          <!-- Division point dots -->
+          <circle cx="219" cy="262" r="4.5" fill="#faf8f4" stroke="#7a746a" stroke-width="1.2"/>
+          <circle cx="219" cy="58"  r="4.5" fill="#faf8f4" stroke="#7a746a" stroke-width="1.2"/>
+
+          <!-- Centre -->
+          <circle cx="160" cy="160" r="4" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.2"/>
+          <circle cx="160" cy="160" r="1.8" fill="#c9a84c"/>
+
+          <!-- Start/End dot — 9 o'clock -->
+          <circle cx="42" cy="160" r="5.5" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.5"/>
+          <circle cx="42" cy="160" r="2" fill="#c9a84c"/>
+
+          <!--
+            Label midpoints at r=76:
+            Sector 1 mid: 60° ACW from 9 = 210° CW from 12 → (160+76*sin210, 160-76*cos210) = (122, 226)
+            Sector 2 mid: 180° ACW from 9 = 90° CW from 12  → (160+76*sin90,  160-76*cos90)  = (236, 160)
+            Sector 3 mid: 300° ACW from 9 = 330° CW from 12 → (160+76*sin330, 160-76*cos330) = (122, 94)
+          -->
+
+          <!-- Sector 1 labels: beginning / future / masculine -->
+          <text x="112" y="212" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="12" fill="#5a6a8a">beginning</text>
+          <text x="112" y="226" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7a8aaa" letter-spacing="0.1em">future</text>
+          <text x="112" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#7a8aaa" letter-spacing="0.1em">masculine</text>
+
+          <!-- Sector 2 labels: middle / present / participant / androgynous -->
+          <text x="238" y="152" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="12" fill="#9a7a1a">middle</text>
+          <text x="238" y="165" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#b89a3a" letter-spacing="0.1em">present</text>
+          <text x="238" y="177" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#b89a3a" letter-spacing="0.1em">participant</text>
+          <text x="238" y="189" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#b89a3a" letter-spacing="0.1em">androgynous</text>
+
+          <!-- Sector 3 labels: end / past / feminine -->
+          <text x="112" y="84" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="12" fill="#8a5a6a">end</text>
+          <text x="112" y="97" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#aa7a8a" letter-spacing="0.1em">past</text>
+          <text x="112" y="109" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" fill="#aa7a8a" letter-spacing="0.1em">feminine</text>
+
+          <!-- Start label -->
+          <text x="28" y="152" text-anchor="end" font-family="Cormorant Garamond, serif" font-style="italic" font-size="9" fill="#c9a84c">Start · End</text>
+          <text x="28" y="163" text-anchor="end" font-family="Inter, sans-serif" font-size="7.5" fill="#7a746a">0°</text>
+
+          <!-- Anticlockwise arrow at 7 o'clock area -->
+          <g transform="translate(101, 258) rotate(30)">
+            <path d="M -7 0 L 7 0 M 3 -3.5 L 7 0 L 3 3.5" stroke="#c9a84c" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5"/>
+          </g>
+
+        </svg>
+      </div>
+    </div>
+
+  </div>
+  <!-- END STEP 5 -->
+
+  <!-- STEP 6: THREE MEETS FOUR — THE COMPLETE WHEEL -->
+  <div class="step flip">
+
+    <div class="step-text">
+      <p class="step-num">Step 06 — Three Meets Four</p>
+      <h3>The three<br/>inside the four.<br/>The wheel is complete.</h3>
+      <p>
+        We place the three inside each of the four quadrants. Each quadrant — already carrying its light or dark quality and its constructive or destructive quality — now divides into three. A beginning, a middle, and an end.
+      </p>
+      <p>
+        Three times four equals twelve. The wheel has twelve equal sections.
+      </p>
+      <p>
+        This is the fractal at work. The same pattern — beginning, middle, end — that exists in the whole cycle now exists again, at smaller scale, inside each of the four quarters. The part echoes the whole.
+      </p>
+      <p>
+        Every one of the twelve sections now carries a complete description:
+      </p>
+      <p>
+        Its <strong>half</strong> — light or dark. Its <strong>side</strong> — constructive or destructive. Its <strong>beat</strong> — beginning, middle, or end. And with that beat: its orientation in time — future, present, or past — and its energy — masculine, androgynous, or feminine.
+      </p>
+      <p>
+        No two sections are the same. Each one is a unique combination. Each one describes a distinct way of being alive in the world — a distinct position in the cycle of any process, any relationship, any life.
+      </p>
+      <p>
+        This is the structure the zodiac was built on. The twelve signs are not arbitrary. They are the twelve positions that emerge when you apply these simple, repeating rules to a circle.
+      </p>
+    </div>
+
+    <div class="step-illustration">
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+          <!--
+            12 division points anticlockwise from 9 o'clock (start/end):
+            pt0  (42,160)  — 9 o'clock  [0°]
+            pt1  (58,219)  — 30°
+            pt2  (101,262) — 60°
+            pt3  (160,278) — 6 o'clock [90°]
+            pt4  (219,262) — 120°
+            pt5  (262,219) — 150°
+            pt6  (278,160) — 3 o'clock [180°]
+            pt7  (262,101) — 210°
+            pt8  (219,58)  — 240°
+            pt9  (160,42)  — 12 o'clock [270°]
+            pt10 (101,58)  — 300°
+            pt11 (58,101)  — 330°
+          -->
+
+          <!-- ── QUADRANT FILLS (carried forward, very soft) ── -->
+          <!-- Dark+destructive: 9→6 o'clock (top-left quadrant when travelling ACW first) -->
+          <path d="M 160 160 L 42 160  A 118 118 0 0 0 160 278 Z" fill="#9a5a4a" opacity="0.07"/>
+          <!-- Dark+constructive: 6→3 o'clock -->
+          <path d="M 160 160 L 160 278 A 118 118 0 0 0 278 160 Z" fill="#4a6a5a" opacity="0.07"/>
+          <!-- Light+constructive: 3→12 o'clock -->
+          <path d="M 160 160 L 278 160 A 118 118 0 0 0 160 42  Z" fill="#5a7a52" opacity="0.07"/>
+          <!-- Light+destructive: 12→9 o'clock -->
+          <path d="M 160 160 L 160 42  A 118 118 0 0 0 42 160  Z" fill="#c9a84c" opacity="0.07"/>
+
+          <!-- ── THREE-BEAT SHADING within each quadrant (subtle variation) ── -->
+          <!-- Dark+destructive, 3 sections: beginning(0-30°), middle(30-60°), end(60-90°) -->
+          <path d="M 160 160 L 42 160  A 118 118 0 0 0 58 219  Z" fill="#9a5a4a" opacity="0.10"/>
+          <path d="M 160 160 L 58 219  A 118 118 0 0 0 101 262 Z" fill="#9a5a4a" opacity="0.06"/>
+          <path d="M 160 160 L 101 262 A 118 118 0 0 0 160 278 Z" fill="#9a5a4a" opacity="0.03"/>
+          <!-- Dark+constructive -->
+          <path d="M 160 160 L 160 278 A 118 118 0 0 0 219 262 Z" fill="#4a6a5a" opacity="0.10"/>
+          <path d="M 160 160 L 219 262 A 118 118 0 0 0 262 219 Z" fill="#4a6a5a" opacity="0.06"/>
+          <path d="M 160 160 L 262 219 A 118 118 0 0 0 278 160 Z" fill="#4a6a5a" opacity="0.03"/>
+          <!-- Light+constructive -->
+          <path d="M 160 160 L 278 160 A 118 118 0 0 0 262 101 Z" fill="#5a7a52" opacity="0.10"/>
+          <path d="M 160 160 L 262 101 A 118 118 0 0 0 219 58  Z" fill="#5a7a52" opacity="0.06"/>
+          <path d="M 160 160 L 219 58  A 118 118 0 0 0 160 42  Z" fill="#5a7a52" opacity="0.03"/>
+          <!-- Light+destructive -->
+          <path d="M 160 160 L 160 42  A 118 118 0 0 0 101 58  Z" fill="#c9a84c" opacity="0.10"/>
+          <path d="M 160 160 L 101 58  A 118 118 0 0 0 58 101  Z" fill="#c9a84c" opacity="0.06"/>
+          <path d="M 160 160 L 58 101  A 118 118 0 0 0 42 160  Z" fill="#c9a84c" opacity="0.03"/>
+
+          <!-- ── MAIN CIRCLE ── -->
+          <circle cx="160" cy="160" r="118" stroke="#1a1814" stroke-width="1.6" fill="none"/>
+
+          <!-- ── ALL 6 DIAMETER LINES ── -->
+          <!-- Original two (faded dashed) -->
+          <line x1="42"  y1="160" x2="278" y2="160" stroke="#1a1814" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.2"/>
+          <line x1="160" y1="42"  x2="160" y2="278" stroke="#1a1814" stroke-width="0.7" stroke-dasharray="3 4" opacity="0.2"/>
+          <!-- Four new section lines -->
+          <line x1="58"  y1="219" x2="262" y2="101" stroke="#1a1814" stroke-width="1.0" opacity="0.55"/>
+          <line x1="101" y1="262" x2="219" y2="58"  stroke="#1a1814" stroke-width="1.0" opacity="0.55"/>
+          <line x1="219" y1="262" x2="101" y2="58"  stroke="#1a1814" stroke-width="1.0" opacity="0.55"/>
+          <line x1="262" y1="219" x2="58"  y2="101" stroke="#1a1814" stroke-width="1.0" opacity="0.55"/>
+
+          <!-- ── OUTER ARC SEGMENTS coloured by quadrant ── -->
+          <path d="M 42 160  A 118 118 0 0 0 58 219"  stroke="#9a5a4a" stroke-width="3" fill="none" opacity="0.7"/>
+          <path d="M 58 219  A 118 118 0 0 0 101 262" stroke="#9a5a4a" stroke-width="3" fill="none" opacity="0.5"/>
+          <path d="M 101 262 A 118 118 0 0 0 160 278" stroke="#9a5a4a" stroke-width="3" fill="none" opacity="0.3"/>
+          <path d="M 160 278 A 118 118 0 0 0 219 262" stroke="#4a6a5a" stroke-width="3" fill="none" opacity="0.7"/>
+          <path d="M 219 262 A 118 118 0 0 0 262 219" stroke="#4a6a5a" stroke-width="3" fill="none" opacity="0.5"/>
+          <path d="M 262 219 A 118 118 0 0 0 278 160" stroke="#4a6a5a" stroke-width="3" fill="none" opacity="0.3"/>
+          <path d="M 278 160 A 118 118 0 0 0 262 101" stroke="#5a7a52" stroke-width="3" fill="none" opacity="0.7"/>
+          <path d="M 262 101 A 118 118 0 0 0 219 58"  stroke="#5a7a52" stroke-width="3" fill="none" opacity="0.5"/>
+          <path d="M 219 58  A 118 118 0 0 0 160 42"  stroke="#5a7a52" stroke-width="3" fill="none" opacity="0.3"/>
+          <path d="M 160 42  A 118 118 0 0 0 101 58"  stroke="#c9a84c" stroke-width="3" fill="none" opacity="0.7"/>
+          <path d="M 101 58  A 118 118 0 0 0 58 101"  stroke="#c9a84c" stroke-width="3" fill="none" opacity="0.5"/>
+          <path d="M 58 101  A 118 118 0 0 0 42 160"  stroke="#c9a84c" stroke-width="3" fill="none" opacity="0.3"/>
+
+          <!-- ── 12 TICK MARKS ── -->
+          <g stroke="#1a1814" stroke-width="1" opacity="0.4">
+            <line x1="36"  y1="160" x2="46"  y2="160"/>
+            <line x1="51"  y1="222" x2="60"  y2="216"/>
+            <line x1="94"  y1="268" x2="103" y2="257"/>
+            <line x1="154" y1="285" x2="166" y2="271"/>
+            <line x1="216" y1="268" x2="224" y2="256"/>
+            <line x1="260" y1="222" x2="268" y2="215"/>
+            <line x1="284" y1="160" x2="272" y2="160"/>
+            <line x1="260" y1="98"  x2="268" y2="105"/>
+            <line x1="216" y1="52"  x2="224" y2="64"/>
+            <line x1="154" y1="35"  x2="166" y2="49"/>
+            <line x1="94"  y1="52"  x2="103" y2="63"/>
+            <line x1="51"  y1="98"  x2="60"  y2="104"/>
+          </g>
+
+          <!-- ── B/M/E LABELS inside first quadrant only (dark+destructive), as key ── -->
+          <!-- Using r=88, section midpoints ACW from 9:
+               15°: (160+88*sin(255°), 160-88*cos(255°)) = (160-85,160+22.8) = (75,183)
+               45°: (160+88*sin(225°), 160-88*cos(225°)) = (160-62.2,160+62.2) = (98,222)
+               75°: (160+88*sin(195°), 160-88*cos(195°)) = (160-22.8,160+85) = (137,245) -->
+          <text x="72"  y="180" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="8.5" fill="#9a5a4a">beg.</text>
+          <text x="92"  y="220" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="8.5" fill="#9a5a4a">mid.</text>
+          <text x="134" y="247" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="8.5" fill="#9a5a4a">end</text>
+
+          <!-- ── QUADRANT LABELS (outside ring) ── -->
+          <text x="72"  y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#9a5a4a" letter-spacing="0.08em">DARK · DESTRUCTIVE</text>
+          <text x="248" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#4a6a5a" letter-spacing="0.08em">DARK · CONSTRUCTIVE</text>
+          <text x="248" y="28"  text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#5a7a52" letter-spacing="0.08em">LIGHT · CONSTRUCTIVE</text>
+          <text x="72"  y="28"  text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#9a7a1a" letter-spacing="0.08em">LIGHT · DESTRUCTIVE</text>
+
+          <!-- ── "× 3" annotation ── -->
+          <text x="160" y="155" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="11" fill="#1a1814" opacity="0.18">3 × 4</text>
+          <text x="160" y="170" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="11" fill="#1a1814" opacity="0.18">= 12</text>
+
+          <!-- Centre -->
+          <circle cx="160" cy="160" r="4" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.2"/>
+          <circle cx="160" cy="160" r="1.8" fill="#c9a84c"/>
+
+          <!-- Start/End dot -->
+          <circle cx="42" cy="160" r="5.5" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.5"/>
+          <circle cx="42" cy="160" r="2"   fill="#c9a84c"/>
+
+          <!-- Start label -->
+          <text x="28" y="152" text-anchor="end" font-family="Cormorant Garamond, serif" font-style="italic" font-size="9" fill="#c9a84c">Start · End</text>
+          <text x="28" y="163" text-anchor="end" font-family="Inter, sans-serif" font-size="7.5" fill="#7a746a">0°</text>
+
+          <!-- Anticlockwise arrow -->
+          <g transform="translate(58, 214) rotate(55)">
+            <path d="M -7 0 L 7 0 M 3 -3.5 L 7 0 L 3 3.5" stroke="#c9a84c" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5"/>
+          </g>
+
+        </svg>
+      </div>
+    </div>
+
+  </div>
+  <!-- END STEP 6 -->
+
+  <!-- STEP 7: THE TWELVE ARE NAMED -->
+  <div class="step">
+
+    <div class="step-text">
+      <p class="step-num">Step 07 — The Twelve Are Named</p>
+      <h3>The structure<br/>already existed.<br/>The names just arrived.</h3>
+      <p>
+        The twelve sections of the wheel are not inventions. They are positions — each one a unique combination of qualities that was already there the moment we finished dividing the circle. The names of the zodiac signs are simply the labels that different cultures, over thousands of years, settled on for each position.
+      </p>
+      <p>
+        Going anticlockwise from the start point, the wheel names itself. Eleven of the twelve signs are either masculine or feminine. One is neither — and both.
+      </p>
+      <p>
+        <strong>Aries</strong> is the only androgynous sign. It sits exactly at the zero point — the place where the previous cycle ends and the new one begins simultaneously. It carries the past of the feminine and the future of the masculine in the same breath. It is the threshold. Every other sign lands clearly inside a section; Aries lands on the line itself.
+      </p>
+      <p>
+        From Aries, the signs alternate — feminine, masculine, feminine, masculine — all the way around. Each one is defined completely by its quadrant, its beat within that quadrant, and its gender energy. No two are the same.
+      </p>
+      <p>
+        <strong>Cancer.</strong> Dark, constructive, beginning. Feminine. The first hidden building — turned inward, creating from the inside out. The shell, the home, the inner world taking shape before it meets the light.
+      </p>
+      <p>
+        <strong>Libra.</strong> Light, constructive, beginning. Masculine. The moment the building becomes visible — reaching outward, seeking balance, beginning to meet the other.
+      </p>
+      <p>
+        <strong>Capricorn.</strong> Light, destructive, beginning. Feminine. Visible structure that carries the knowledge of its own ending. It builds anyway — for the cycle, not the monument.
+      </p>
+      <p>
+        Every sign follows from its position. Its character is not a myth — it is what that combination of qualities looks like when it walks around in the world.
+      </p>
+    </div>
+
+    <div class="step-illustration">
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+          <!--
+            Section midpoints (CW from 12) and positions for glyphs at r=127, names at inner r=88:
+            Aries       255°  outer(36,193)   inner(75,183)
+            Taurus      225°  outer(70,251)   inner(98,222)
+            Gemini      195°  outer(127,284)  inner(137,245)
+            Cancer      165°  outer(193,284)  inner(183,245)
+            Leo         135°  outer(251,251)  inner(222,222)
+            Virgo       105°  outer(284,193)  inner(245,183)
+            Libra        75°  outer(284,127)  inner(245,137)
+            Scorpio      45°  outer(251,70)   inner(222,98)
+            Sagittarius  15°  outer(193,36)   inner(183,75)
+            Capricorn   345°  outer(127,36)   inner(137,75)
+            Aquarius    315°  outer(70,70)    inner(98,98)
+            Pisces      285°  outer(36,127)   inner(75,137)
+          -->
+
+          <!-- QUADRANT FILLS — soft, carried forward -->
+          <path d="M 160 160 L 42 160  A 118 118 0 0 0 160 278 Z" fill="#9a5a4a" opacity="0.07"/>
+          <path d="M 160 160 L 160 278 A 118 118 0 0 0 278 160 Z" fill="#4a6a5a" opacity="0.07"/>
+          <path d="M 160 160 L 278 160 A 118 118 0 0 0 160 42  Z" fill="#5a7a52" opacity="0.07"/>
+          <path d="M 160 160 L 160 42  A 118 118 0 0 0 42 160  Z" fill="#c9a84c" opacity="0.07"/>
+
+          <!-- MAIN CIRCLE -->
+          <circle cx="160" cy="160" r="118" stroke="#1a1814" stroke-width="1.4" fill="none"/>
+
+          <!-- ALL 6 SECTION LINES (faded) -->
+          <line x1="42"  y1="160" x2="278" y2="160" stroke="#1a1814" stroke-width="0.6" stroke-dasharray="2 4" opacity="0.18"/>
+          <line x1="160" y1="42"  x2="160" y2="278" stroke="#1a1814" stroke-width="0.6" stroke-dasharray="2 4" opacity="0.18"/>
+          <line x1="58"  y1="219" x2="262" y2="101" stroke="#1a1814" stroke-width="0.8" opacity="0.35"/>
+          <line x1="101" y1="262" x2="219" y2="58"  stroke="#1a1814" stroke-width="0.8" opacity="0.35"/>
+          <line x1="219" y1="262" x2="101" y2="58"  stroke="#1a1814" stroke-width="0.8" opacity="0.35"/>
+          <line x1="262" y1="219" x2="58"  y2="101" stroke="#1a1814" stroke-width="0.8" opacity="0.35"/>
+
+          <!-- OUTER ARC SEGMENTS by quadrant colour -->
+          <path d="M 42 160  A 118 118 0 0 0 58 219"  stroke="#9a5a4a" stroke-width="2.8" fill="none" opacity="0.65"/>
+          <path d="M 58 219  A 118 118 0 0 0 101 262" stroke="#9a5a4a" stroke-width="2.8" fill="none" opacity="0.45"/>
+          <path d="M 101 262 A 118 118 0 0 0 160 278" stroke="#9a5a4a" stroke-width="2.8" fill="none" opacity="0.25"/>
+          <path d="M 160 278 A 118 118 0 0 0 219 262" stroke="#4a6a5a" stroke-width="2.8" fill="none" opacity="0.65"/>
+          <path d="M 219 262 A 118 118 0 0 0 262 219" stroke="#4a6a5a" stroke-width="2.8" fill="none" opacity="0.45"/>
+          <path d="M 262 219 A 118 118 0 0 0 278 160" stroke="#4a6a5a" stroke-width="2.8" fill="none" opacity="0.25"/>
+          <path d="M 278 160 A 118 118 0 0 0 262 101" stroke="#5a7a52" stroke-width="2.8" fill="none" opacity="0.65"/>
+          <path d="M 262 101 A 118 118 0 0 0 219 58"  stroke="#5a7a52" stroke-width="2.8" fill="none" opacity="0.45"/>
+          <path d="M 219 58  A 118 118 0 0 0 160 42"  stroke="#5a7a52" stroke-width="2.8" fill="none" opacity="0.25"/>
+          <path d="M 160 42  A 118 118 0 0 0 101 58"  stroke="#c9a84c" stroke-width="2.8" fill="none" opacity="0.65"/>
+          <path d="M 101 58  A 118 118 0 0 0 58 101"  stroke="#c9a84c" stroke-width="2.8" fill="none" opacity="0.45"/>
+          <path d="M 58 101  A 118 118 0 0 0 42 160"  stroke="#c9a84c" stroke-width="2.8" fill="none" opacity="0.25"/>
+
+          <!-- GLYPHS at r=127 outside circle -->
+          <!-- Aries ♈ 255° -->
+          <text x="36"  y="197" text-anchor="middle" font-family="serif" font-size="13" fill="#9a5a4a">♈</text>
+          <!-- Taurus ♉ 225° -->
+          <text x="68"  y="254" text-anchor="middle" font-family="serif" font-size="13" fill="#9a5a4a">♉</text>
+          <!-- Gemini ♊ 195° -->
+          <text x="124" y="289" text-anchor="middle" font-family="serif" font-size="13" fill="#9a5a4a">♊</text>
+          <!-- Cancer ♋ 165° -->
+          <text x="196" y="289" text-anchor="middle" font-family="serif" font-size="13" fill="#4a6a5a">♋</text>
+          <!-- Leo ♌ 135° -->
+          <text x="252" y="254" text-anchor="middle" font-family="serif" font-size="13" fill="#4a6a5a">♌</text>
+          <!-- Virgo ♍ 105° -->
+          <text x="285" y="197" text-anchor="middle" font-family="serif" font-size="13" fill="#4a6a5a">♍</text>
+          <!-- Libra ♎ 75° -->
+          <text x="285" y="130" text-anchor="middle" font-family="serif" font-size="13" fill="#5a7a52">♎</text>
+          <!-- Scorpio ♏ 45° -->
+          <text x="252" y="73"  text-anchor="middle" font-family="serif" font-size="13" fill="#5a7a52">♏</text>
+          <!-- Sagittarius ♐ 15° -->
+          <text x="196" y="38"  text-anchor="middle" font-family="serif" font-size="13" fill="#5a7a52">♐</text>
+          <!-- Capricorn ♑ 345° -->
+          <text x="124" y="38"  text-anchor="middle" font-family="serif" font-size="13" fill="#9a7a1a">♑</text>
+          <!-- Aquarius ♒ 315° -->
+          <text x="68"  y="73"  text-anchor="middle" font-family="serif" font-size="13" fill="#9a7a1a">♒</text>
+          <!-- Pisces ♓ 285° -->
+          <text x="36"  y="130" text-anchor="middle" font-family="serif" font-size="13" fill="#9a7a1a">♓</text>
+
+          <!-- SIGN NAMES + gender at r=88 inside sections -->
+          <!-- Aries: androgynous (A) — the only one -->
+          <text x="75"  y="182" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#9a5a4a" letter-spacing="0.06em">ARIES</text>
+          <text x="75"  y="191" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#c9a84c">androgynous</text>
+          <!-- Taurus: feminine -->
+          <text x="98"  y="219" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#9a5a4a" letter-spacing="0.06em">TAURUS</text>
+          <text x="98"  y="228" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#8a5a6a">feminine</text>
+          <!-- Gemini: masculine -->
+          <text x="137" y="242" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#9a5a4a" letter-spacing="0.06em">GEMINI</text>
+          <text x="137" y="251" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#5a6a8a">masculine</text>
+          <!-- Cancer: feminine -->
+          <text x="183" y="242" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#4a6a5a" letter-spacing="0.06em">CANCER</text>
+          <text x="183" y="251" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#8a5a6a">feminine</text>
+          <!-- Leo: masculine -->
+          <text x="222" y="219" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#4a6a5a" letter-spacing="0.06em">LEO</text>
+          <text x="222" y="228" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#5a6a8a">masculine</text>
+          <!-- Virgo: feminine -->
+          <text x="245" y="182" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#4a6a5a" letter-spacing="0.06em">VIRGO</text>
+          <text x="245" y="191" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#8a5a6a">feminine</text>
+          <!-- Libra: masculine -->
+          <text x="245" y="137" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#5a7a52" letter-spacing="0.06em">LIBRA</text>
+          <text x="245" y="146" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#5a6a8a">masculine</text>
+          <!-- Scorpio: feminine -->
+          <text x="222" y="100" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#5a7a52" letter-spacing="0.06em">SCORPIO</text>
+          <text x="222" y="109" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#8a5a6a">feminine</text>
+          <!-- Sagittarius: masculine -->
+          <text x="183" y="77"  text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#5a7a52" letter-spacing="0.06em">SAGITT.</text>
+          <text x="183" y="86"  text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#5a6a8a">masculine</text>
+          <!-- Capricorn: feminine -->
+          <text x="137" y="77"  text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#9a7a1a" letter-spacing="0.06em">CAPRIC.</text>
+          <text x="137" y="86"  text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#8a5a6a">feminine</text>
+          <!-- Aquarius: masculine -->
+          <text x="98"  y="100" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#9a7a1a" letter-spacing="0.06em">AQUARIUS</text>
+          <text x="98"  y="109" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#5a6a8a">masculine</text>
+          <!-- Pisces: feminine -->
+          <text x="75"  y="137" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" fill="#9a7a1a" letter-spacing="0.06em">PISCES</text>
+          <text x="75"  y="146" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="7" fill="#8a5a6a">feminine</text>
+
+          <!-- Centre & start point -->
+          <circle cx="160" cy="160" r="4"   fill="#faf8f4" stroke="#c9a84c" stroke-width="1.2"/>
+          <circle cx="160" cy="160" r="1.8" fill="#c9a84c"/>
+          <circle cx="42"  cy="160" r="5.5" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.5"/>
+          <circle cx="42"  cy="160" r="2"   fill="#c9a84c"/>
+
+          <!-- Start label -->
+          <text x="28" y="153" text-anchor="end" font-family="Cormorant Garamond, serif" font-style="italic" font-size="8.5" fill="#c9a84c">0°</text>
+
+          <!-- Anticlockwise arrow -->
+          <g transform="translate(58, 214) rotate(55)">
+            <path d="M -6 0 L 6 0 M 2.5 -3 L 6 0 L 2.5 3" stroke="#c9a84c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.5"/>
+          </g>
+
+        </svg>
+      </div>
+    </div>
+
+  </div>
+  <!-- END STEP 7 -->
+
+  <!-- STEP 8: THE DANCE OF POWER -->
+  <div class="step">
+
+    <div class="step-text">
+      <p class="step-num">Step 08 — The Dance of Power</p>
+      <h3>Ten signs build.<br/>Two begin at the peak<br/>and fade.</h3>
+      <p>
+        Every sign has not just a position but a <strong>rhythm</strong> — the shape its energy takes as it moves through its thirty degrees. This is the dance of power in the wheel.
+      </p>
+      <p>
+        The first six signs — all in the dark hemisphere — carry a <strong>fast beat.</strong> The feminine power is present at full strength from the opening of each sign. But the sign itself starts gently, and builds. It accelerates through its arc, gathering momentum, arriving at its boundary stronger than it began. Easy at the entry, full force at the exit.
+      </p>
+      <p>
+        This pattern continues into the light hemisphere and holds for most signs there too. Ten of the twelve signs follow this rhythm — the slow build, the rising arc, the accumulation of power through the sign.
+      </p>
+      <p>
+        But two signs reverse it.
+      </p>
+      <p>
+        <strong>Scorpio</strong> and <strong>Aquarius</strong> — the middle sign of the light+constructive quadrant and the middle sign of the light+destructive quadrant — begin at full power and weaken through their arc. They carry a <strong>slow beat.</strong> They enter at their peak and diminish as they move toward their boundary.
+      </p>
+      <p>
+        Both sit in the same position within their quadrants — the middle beat, the androgynous position in the light. And in the light, the middle reverses.
+      </p>
+      <p>
+        This is not a flaw in the wheel. It is the wheel being honest. Not every force builds to a crescendo. Some begin at their highest point and spend their energy on the way through. Knowing which kind of sign you are dealing with — or which part of your own cycle you are in — changes everything about how you read the situation.
+      </p>
+    </div>
+
+    <div class="step-illustration">
+      <div class="illustration-wrap">
+        <svg viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+          <!-- Full wheel carried forward, very soft -->
+          <path d="M 160 160 L 42 160  A 118 118 0 0 0 160 278 Z" fill="#9a5a4a" opacity="0.06"/>
+          <path d="M 160 160 L 160 278 A 118 118 0 0 0 278 160 Z" fill="#4a6a5a" opacity="0.06"/>
+          <path d="M 160 160 L 278 160 A 118 118 0 0 0 160 42  Z" fill="#5a7a52" opacity="0.06"/>
+          <path d="M 160 160 L 160 42  A 118 118 0 0 0 42 160  Z" fill="#c9a84c" opacity="0.06"/>
+
+          <!-- Main circle -->
+          <circle cx="160" cy="160" r="118" stroke="#1a1814" stroke-width="1.4" fill="none"/>
+
+          <!-- Section lines faded -->
+          <line x1="42"  y1="160" x2="278" y2="160" stroke="#1a1814" stroke-width="0.5" stroke-dasharray="2 4" opacity="0.15"/>
+          <line x1="160" y1="42"  x2="160" y2="278" stroke="#1a1814" stroke-width="0.5" stroke-dasharray="2 4" opacity="0.15"/>
+          <line x1="58"  y1="219" x2="262" y2="101" stroke="#1a1814" stroke-width="0.7" opacity="0.25"/>
+          <line x1="101" y1="262" x2="219" y2="58"  stroke="#1a1814" stroke-width="0.7" opacity="0.25"/>
+          <line x1="219" y1="262" x2="101" y2="58"  stroke="#1a1814" stroke-width="0.7" opacity="0.25"/>
+          <line x1="262" y1="219" x2="58"  y2="101" stroke="#1a1814" stroke-width="0.7" opacity="0.25"/>
+
+          <!--
+            FAST BEAT arcs (10 signs) — thin rising curve inside the arc
+            SLOW BEAT arcs (Scorpio + Aquarius) — marked differently
+
+            Fast beat: gradient arc from thin to thick showing build
+            We show this with two concentric partial arcs per section:
+              inner arc (soft) = start of energy, outer (bold) = end/peak
+
+            For simplicity: fast beat sections get a small rising arrow inside
+            Slow beat sections get a falling arrow inside + highlight fill
+          -->
+
+          <!-- SCORPIO highlight (light+constructive middle, arc from 262,101 to 219,58) -->
+          <path d="M 160 160 L 262 101 A 118 118 0 0 0 219 58 Z" fill="#5a7a52" opacity="0.20"/>
+          <path d="M 262 101 A 118 118 0 0 0 219 58" stroke="#5a7a52" stroke-width="4" fill="none" opacity="0.7"/>
+
+          <!-- AQUARIUS highlight (light+destructive middle, arc from 101,58 to 58,101) -->
+          <path d="M 160 160 L 101 58 A 118 118 0 0 0 58 101 Z" fill="#c9a84c" opacity="0.20"/>
+          <path d="M 101 58 A 118 118 0 0 0 58 101" stroke="#c9a84c" stroke-width="4" fill="none" opacity="0.7"/>
+
+          <!-- Fast beat arcs (all others, faint outer highlight) -->
+          <path d="M 42 160  A 118 118 0 0 0 58 219"  stroke="#9a5a4a" stroke-width="2" fill="none" opacity="0.35"/>
+          <path d="M 58 219  A 118 118 0 0 0 101 262" stroke="#9a5a4a" stroke-width="2" fill="none" opacity="0.35"/>
+          <path d="M 101 262 A 118 118 0 0 0 160 278" stroke="#9a5a4a" stroke-width="2" fill="none" opacity="0.35"/>
+          <path d="M 160 278 A 118 118 0 0 0 219 262" stroke="#4a6a5a" stroke-width="2" fill="none" opacity="0.35"/>
+          <path d="M 219 262 A 118 118 0 0 0 262 219" stroke="#4a6a5a" stroke-width="2" fill="none" opacity="0.35"/>
+          <path d="M 262 219 A 118 118 0 0 0 278 160" stroke="#4a6a5a" stroke-width="2" fill="none" opacity="0.35"/>
+          <path d="M 278 160 A 118 118 0 0 0 262 101" stroke="#5a7a52" stroke-width="2" fill="none" opacity="0.35"/>
+          <path d="M 219 58  A 118 118 0 0 0 160 42"  stroke="#5a7a52" stroke-width="2" fill="none" opacity="0.35"/>
+          <path d="M 160 42  A 118 118 0 0 0 101 58"  stroke="#c9a84c" stroke-width="2" fill="none" opacity="0.35"/>
+          <path d="M 58 101  A 118 118 0 0 0 42 160"  stroke="#c9a84c" stroke-width="2" fill="none" opacity="0.35"/>
+
+          <!-- FAST BEAT indicator — rising line inside each dark sign section (first 6) -->
+          <!-- Aries section inner midpoint r=65 → r=95, showing build -->
+          <g stroke="#9a5a4a" stroke-width="1" opacity="0.5" stroke-linecap="round">
+            <!-- Aries: 255° section, line from soft inner to bold outer -->
+            <line x1="82" y1="174" x2="68" y2="190"/>
+            <!-- Taurus -->
+            <line x1="104" y1="208" x2="93" y2="233"/>
+            <!-- Gemini -->
+            <line x1="140" y1="234" x2="134" y2="254"/>
+          </g>
+          <g stroke="#4a6a5a" stroke-width="1" opacity="0.5" stroke-linecap="round">
+            <!-- Cancer -->
+            <line x1="180" y1="234" x2="186" y2="254"/>
+            <!-- Leo -->
+            <line x1="216" y1="208" x2="227" y2="233"/>
+            <!-- Virgo -->
+            <line x1="238" y1="174" x2="252" y2="190"/>
+          </g>
+          <!-- Libra and Sagittarius fast beat arrows -->
+          <g stroke="#5a7a52" stroke-width="1" opacity="0.5" stroke-linecap="round">
+            <line x1="238" y1="146" x2="252" y2="130"/>
+            <line x1="180" y1="86"  x2="186" y2="66"/>
+          </g>
+          <!-- Capricorn and Pisces fast beat arrows -->
+          <g stroke="#c9a84c" stroke-width="1" opacity="0.5" stroke-linecap="round">
+            <line x1="140" y1="86"  x2="134" y2="66"/>
+            <line x1="82"  y1="146" x2="68"  y2="130"/>
+          </g>
+
+          <!-- SLOW BEAT labels -->
+          <!-- Scorpio label -->
+          <text x="240" y="78"  text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#5a7a52" letter-spacing="0.08em">SCORPIO</text>
+          <text x="240" y="88"  text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="9" fill="#5a7a52">slow beat</text>
+          <!-- Slow beat indicator: bold line fading (fat to thin) -->
+          <line x1="252" y1="95" x2="225" y2="65" stroke="#5a7a52" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+          <line x1="240" y1="72" x2="222" y2="57" stroke="#5a7a52" stroke-width="1" stroke-linecap="round" opacity="0.3"/>
+
+          <!-- Aquarius label -->
+          <text x="80"  y="78"  text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#9a7a1a" letter-spacing="0.08em">AQUARIUS</text>
+          <text x="80"  y="88"  text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="9" fill="#9a7a1a">slow beat</text>
+          <!-- Slow beat indicator -->
+          <line x1="68"  y1="95" x2="95"  y2="65" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+          <line x1="80"  y1="72" x2="98"  y2="57" stroke="#c9a84c" stroke-width="1" stroke-linecap="round" opacity="0.3"/>
+
+          <!-- FAST BEAT legend (bottom) -->
+          <text x="160" y="308" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#7a746a" letter-spacing="0.1em">10 signs — fast beat · builds through the arc</text>
+          <text x="160" y="318" text-anchor="middle" font-family="Inter, sans-serif" font-size="7" fill="#7a746a" letter-spacing="0.1em">2 signs — slow beat · begins at peak, fades</text>
+
+          <!-- Centre and start -->
+          <circle cx="160" cy="160" r="4"   fill="#faf8f4" stroke="#c9a84c" stroke-width="1.2"/>
+          <circle cx="160" cy="160" r="1.8" fill="#c9a84c"/>
+          <circle cx="42"  cy="160" r="5.5" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.5"/>
+          <circle cx="42"  cy="160" r="2"   fill="#c9a84c"/>
+
+          <!-- Anticlockwise arrow -->
+          <g transform="translate(58, 214) rotate(55)">
+            <path d="M -6 0 L 6 0 M 2.5 -3 L 6 0 L 2.5 3" stroke="#c9a84c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.4"/>
+          </g>
+
+        </svg>
+      </div>
+    </div>
+
+  </div>
+  <!-- END STEP 8 -->
+
+</section>
+
+<!-- DANCE OF POWER — WAVE DIAGRAM -->
+<div class="wave-finale">
+  <p class="wave-finale-eyebrow">The Complete Pattern</p>
+  <h2 class="wave-finale-title">The Dance of Power across all twelve signs</h2>
+  <p class="wave-finale-intro">
+    Dark half: six independent rising teeth — each sign climbs from low to high, then resets.
+    Light half: two waves, one per quadrant. Each wave rises, falls, rises again —
+    with the middle sign (Scorpio, Aquarius) entering at the peak and descending. They alone run backwards.
+  </p>
+
+  <div class="wave-diagram">
+    <svg viewBox="0 0 504 132" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- Quadrant background bands (126px each) -->
+      <rect x="0"   y="5" width="126" height="77" fill="rgba(154,90,74,0.06)" rx="1"/>
+      <rect x="126" y="5" width="126" height="77" fill="rgba(74,106,90,0.06)" rx="1"/>
+      <rect x="252" y="5" width="126" height="77" fill="rgba(90,122,82,0.06)" rx="1"/>
+      <rect x="378" y="5" width="126" height="77" fill="rgba(138,122,26,0.06)" rx="1"/>
+
+      <!-- Quadrant labels -->
+      <text x="63"  y="16" font-family="'Inter',sans-serif" font-size="6" fill="rgba(154,90,74,0.65)"  text-anchor="middle" letter-spacing="0.1em">DARK · DESTRUCTIVE</text>
+      <text x="189" y="16" font-family="'Inter',sans-serif" font-size="6" fill="rgba(74,106,90,0.65)"  text-anchor="middle" letter-spacing="0.1em">DARK · CONSTRUCTIVE</text>
+      <text x="315" y="16" font-family="'Inter',sans-serif" font-size="6" fill="rgba(90,122,82,0.65)"  text-anchor="middle" letter-spacing="0.1em">LIGHT · CONSTRUCTIVE</text>
+      <text x="441" y="16" font-family="'Inter',sans-serif" font-size="6" fill="rgba(138,122,26,0.65)" text-anchor="middle" letter-spacing="0.1em">LIGHT · DESTRUCTIVE</text>
+
+      <!-- Baseline y=82 -->
+      <line x1="0" y1="82" x2="504" y2="82" stroke="rgba(26,24,20,0.12)" stroke-width="0.7"/>
+
+      <!-- Sign dividers at every 42px -->
+      <line x1="42"  y1="22" x2="42"  y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+      <line x1="84"  y1="22" x2="84"  y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+      <line x1="126" y1="22" x2="126" y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+      <line x1="168" y1="22" x2="168" y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+      <line x1="210" y1="22" x2="210" y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+      <line x1="252" y1="22" x2="252" y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+      <line x1="294" y1="22" x2="294" y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+      <line x1="336" y1="22" x2="336" y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+      <line x1="378" y1="22" x2="378" y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+      <line x1="420" y1="22" x2="420" y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+      <line x1="462" y1="22" x2="462" y2="82" stroke="rgba(26,24,20,0.09)" stroke-width="0.5"/>
+
+      <!-- Tooth fills -->
+      <!-- Dark+destructive (rising) -->
+      <polygon points="0,82 42,22 42,82"    fill="rgba(154,90,74,0.13)"/>
+      <polygon points="42,82 84,22 84,82"   fill="rgba(154,90,74,0.1)"/>
+      <polygon points="84,82 126,22 126,82" fill="rgba(154,90,74,0.07)"/>
+      <!-- Dark+constructive (rising) -->
+      <polygon points="126,82 168,22 168,82" fill="rgba(74,106,90,0.12)"/>
+      <polygon points="168,82 210,22 210,82" fill="rgba(74,106,90,0.09)"/>
+      <polygon points="210,82 252,22 252,82" fill="rgba(74,106,90,0.06)"/>
+      <!-- Light+constructive: Libra up, Scorpio DOWN, Sagittarius up -->
+      <polygon points="252,82 294,22 294,82" fill="rgba(90,122,82,0.1)"/>
+      <polygon points="294,22 294,82 336,82" fill="rgba(90,122,82,0.16)"/>  <!-- Scorpio inverted -->
+      <polygon points="336,82 378,22 378,82" fill="rgba(90,122,82,0.08)"/>
+      <!-- Light+destructive: Capricorn up, Aquarius DOWN, Pisces up -->
+      <polygon points="378,82 420,22 420,82" fill="rgba(138,122,26,0.1)"/>
+      <polygon points="420,22 420,82 462,82" fill="rgba(138,122,26,0.16)"/>  <!-- Aquarius inverted -->
+      <polygon points="462,82 504,22 504,82" fill="rgba(138,122,26,0.08)"/>
+
+      <!--
+        WAVE:
+        · Dark: each sign rises low→high, drops to reset (6 sawtooth teeth)
+        · Light+constructive: Libra rises, Scorpio falls (slow), Sagittarius rises, then resets
+        · Light+destructive: Capricorn rises, Aquarius falls (slow), Pisces rises
+      -->
+      <polyline
+        points="0,82 42,22 42,82 84,22 84,82 126,22 126,82 168,22 168,82 210,22 210,82 252,22 252,82 294,22 336,82 378,22 378,82 420,22 462,82 504,22"
+        fill="none" stroke="rgba(26,24,20,0.3)" stroke-width="1.5" stroke-linejoin="round"/>
+
+      <!-- Scorpio falling — highlighted in sign colour -->
+      <line x1="294" y1="22" x2="336" y2="82" stroke="rgba(90,122,82,0.85)" stroke-width="2.2"/>
+      <circle cx="294" cy="22" r="3" fill="rgba(90,122,82,0.85)"/>
+      <text x="315" y="18" font-family="'Inter',sans-serif" font-size="6" fill="rgba(90,122,82,0.85)" text-anchor="middle" letter-spacing="0.08em">SLOW ♏</text>
+
+      <!-- Aquarius falling — highlighted -->
+      <line x1="420" y1="22" x2="462" y2="82" stroke="rgba(138,122,26,0.85)" stroke-width="2.2"/>
+      <circle cx="420" cy="22" r="3" fill="rgba(138,122,26,0.85)"/>
+      <text x="441" y="18" font-family="'Inter',sans-serif" font-size="6" fill="rgba(138,122,26,0.85)" text-anchor="middle" letter-spacing="0.08em">SLOW ♒</text>
+
+      <!-- Sign glyphs (midpoint of each 42px sign, y=98) -->
+      <text x="21"  y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(154,90,74,0.75)">♈</text>
+      <text x="63"  y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(154,90,74,0.6)">♉</text>
+      <text x="105" y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(154,90,74,0.45)">♊</text>
+      <text x="147" y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(74,106,90,0.75)">♋</text>
+      <text x="189" y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(74,106,90,0.6)">♌</text>
+      <text x="231" y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(74,106,90,0.45)">♍</text>
+      <text x="273" y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(90,122,82,0.7)">♎</text>
+      <text x="315" y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(90,122,82,0.75)">♏</text>
+      <text x="357" y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(90,122,82,0.55)">♐</text>
+      <text x="399" y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(138,122,26,0.7)">♑</text>
+      <text x="441" y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(138,122,26,0.75)">♒</text>
+      <text x="483" y="98" font-family="serif" font-size="10" text-anchor="middle" fill="rgba(138,122,26,0.55)">♓</text>
+
+      <!-- Half labels: dark / light -->
+      <text x="126" y="112" font-family="'Inter',sans-serif" font-size="6" fill="rgba(26,24,20,0.3)" text-anchor="middle" letter-spacing="0.12em">← dark half →</text>
+      <text x="378" y="112" font-family="'Inter',sans-serif" font-size="6" fill="rgba(26,24,20,0.3)" text-anchor="middle" letter-spacing="0.12em">← light half →</text>
+
+    </svg>
+  </div>
+
+  <div class="wave-key">
+    <div class="wave-key-item"><div class="wave-key-swatch" style="background:rgba(26,24,20,0.3)"></div> Rising tooth — fast beat (10 signs)</div>
+    <div class="wave-key-item"><div class="wave-key-swatch" style="background:#5a7a52"></div> Falling tooth — slow beat (Scorpio · Aquarius)</div>
+  </div>
+</div>
+
+<!-- SPIRAL NOTE -->
+<div class="spiral-note">
+  <div class="spiral-note-inner">
+    <p class="spiral-eyebrow">One thing more</p>
+    <h2 class="spiral-title">The circle is a cross-section</h2>
+    <div class="spiral-body">
+      <p>The wheel drawn above — twelve signs completing a loop, Pisces returning to Aries at the same point it left — is accurate. But it is not the whole picture.</p>
+      <p>The circle is a cross-section. A flat slice through a larger form. The form it slices through is a <strong>toroidal spiral</strong> — a path that wraps around a torus, circling continuously, returning to the same position from the outside while advancing through the structure on the inside.</p>
+      <p>This is why Pisces does not meet the same Aries. When the cycle completes, the wheel does not land precisely on the origin it departed from. It lands one revolution further along the spiral — the same twelve-part structure, the same four quadrants, the same rhythm of fast and slow, dark and light. But a different Aries. Displaced in the third dimension of the torus. Carrying the full weight of everything the completed cycle produced.</p>
+      <p>The next Aries is smarter, in the way spirals are smarter than circles: it has the momentum of all previous revolutions in its form. The next Scorpio will descend deeper for having descended before. The next Pisces will stand at a fork that contains all the previous forks. The fractal does not just repeat at different scales — it repeats through time, each ring of the torus the same wheel and a new wheel simultaneously.</p>
+      <p class="spiral-close">The zodiac is the cross-section. The toroidal spiral is the body it belongs to. The wheel shows the structure. The spiral shows the movement. Together they are the complete picture of what is mapped here: human nature as a path that never closes, that completes without ending, that is simultaneously wheel and journey through all time.</p>
+    </div>
+  </div>
+</div>
+
+<!-- NEXT / COMING -->
+<div class="next-section">
+  <p class="next-label">Coming Next</p>
+  <h2 class="next-title">Explore each sign</h2>
+  <p class="next-desc">The wheel is built and the rhythms are named. Now we walk through each sign — what its position, its beat, and its power curve tell us about how that energy moves through the world.</p>
+  <a href="zodiac.html" class="btn">Continue to the Zodiac</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 ClarityMap</p>
+  <p><a href="index.html">← Home</a></p>
+</footer>
+
+</body>
+</html>

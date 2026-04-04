@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Zodiac — ClarityMap</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf8f4;
+      --ink: #1a1814;
+      --gold: #c9a84c;
+      --gold-light: #e8d4a0;
+      --muted: #7a746a;
+      --soft: #f0ece4;
+      --border: #e2ddd6;
+      --destructive: #9a5a4a;
+      --constructive: #4a6a5a;
+      --light-c: #5a7a52;
+      --light-d: #8a7a1a;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 3rem;
+      background: rgba(250,248,244,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; letter-spacing: 0.14em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+    .nav-logo span { color: var(--gold); margin: 0 0.3rem; }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 10rem 2rem 4rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-eyebrow { font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem; }
+    .page-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.8rem, 7vw, 5rem); font-weight: 300; color: var(--ink); line-height: 1.05; margin-bottom: 1.2rem; }
+    .page-intro { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2.2vw, 1.22rem); font-style: italic; font-weight: 300; color: var(--muted); max-width: 560px; margin: 0 auto; line-height: 1.8; }
+
+    /* ── WHEEL SECTION ── */
+    .wheel-section {
+      padding: 5rem 2rem 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(520px, 94vw);
+      height: min(520px, 94vw);
+    }
+
+    .wheel-wrap svg { width: 100%; height: 100%; }
+
+    /* Hover states on wheel sections */
+    .sign-slice { cursor: pointer; transition: opacity 0.2s; }
+    .sign-slice:hover .slice-fill { opacity: 0.35 !important; }
+    .sign-slice:hover .slice-arc { stroke-width: 5 !important; opacity: 1 !important; }
+
+    .wheel-key {
+      display: flex;
+      gap: 2rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .key-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; }
+    .key-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── SIGNS GRID ── */
+    .signs-section {
+      padding: 4rem 2rem 6rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .signs-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .signs-header h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 300; color: var(--ink); margin-bottom: 0.6rem; }
+    .signs-header p { font-size: 0.82rem; color: var(--muted); }
+
+    .signs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .sign-card {
+      background: var(--cream);
+      padding: 1.8rem 1.5rem;
+      text-decoration: none;
+      display: block;
+      transition: background 0.2s;
+      position: relative;
+    }
+    .sign-card:hover { background: #fff; }
+
+    .sign-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .sign-glyph { font-size: 1.8rem; line-height: 1; }
+    .sign-beat-badge {
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border: 1px solid currentColor;
+      border-radius: 2px;
+    }
+    .fast { color: var(--muted); }
+    .slow { color: var(--gold); }
+
+    .sign-name { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 400; color: var(--ink); margin-bottom: 0.25rem; }
+    .sign-gender { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.85rem; margin-bottom: 1rem; }
+
+    .sign-tags { display: flex; flex-direction: column; gap: 0.25rem; }
+    .sign-tag { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .sign-tag span { color: var(--ink); }
+
+    .sign-card-arrow {
+      position: absolute;
+      bottom: 1.4rem; right: 1.4rem;
+      font-size: 0.75rem;
+      color: var(--gold);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .sign-card:hover .sign-card-arrow { opacity: 1; }
+
+    /* quadrant accent bar on left edge */
+    .sign-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+    }
+    .q-dd::before { background: #9a5a4a; }
+    .q-dc::before { background: #4a6a5a; }
+    .q-lc::before { background: #5a7a52; }
+    .q-ld::before { background: #c9a84c; }
+
+    /* gender colours */
+    .g-androgynous { color: var(--gold); }
+    .g-feminine { color: #8a5a6a; }
+    .g-masculine { color: #5a6a8a; }
+
+    /* ── RULE ── */
+    .rule { display: flex; align-items: center; gap: 1.5rem; max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+    .rule::before, .rule::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .rule span { color: var(--gold-light); font-size: 0.85rem; letter-spacing: 0.3em; }
+
+    /* ── FOOTER ── */
+    footer { border-top: 1px solid var(--border); padding: 2rem 3rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
+    footer p { font-size: 0.73rem; color: var(--muted); }
+    footer a { color: var(--gold); text-decoration: none; }
+
+    @media (max-width: 700px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .signs-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">ClarityMap</a>
+  <ul class="nav-links">
+    <li><a href="perspective.html">Perspective</a></li>
+    <li><a href="zodiac.html" class="active">Zodiac</a></li>
+    <li><a href="observations.html">Observations</a></li>
+    <li><a href="about.html">The Traveller</a></li>
+  </ul>
+</nav>
+
+<!-- PAGE HEADER -->
+<header class="page-header">
+  <p class="page-eyebrow">A Fractal Map</p>
+  <h1 class="page-title">The Zodiac</h1>
+  <p class="page-intro">Twelve positions on a wheel. Each one a unique combination of qualities built from two lines, two polarities, and a circle that begins and ends at the same point.</p>
+</header>
+
+<!-- WHEEL -->
+<section class="wheel-section">
+
+  <div class="wheel-wrap">
+    <svg id="zodiac-wheel" viewBox="0 0 480 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+      <!--
+        Centre: 240,240  Radius: 178
+        12 division points anticlockwise from 9 o'clock:
+        pt0  (62,240)   9 o'clock  — Aries start
+        pt1  (87,329)   30° ACW
+        pt2  (152,395)  60° ACW
+        pt3  (240,418)  6 o'clock
+        pt4  (328,395)  120° ACW
+        pt5  (393,329)  150° ACW
+        pt6  (418,240)  3 o'clock
+        pt7  (393,151)  210° ACW
+        pt8  (328,85)   240° ACW
+        pt9  (240,62)   12 o'clock
+        pt10 (152,85)   300° ACW
+        pt11 (87,151)   330° ACW
+
+        r=178: sin/cos * 178
+        0°(9oc):  240-178=62,  240
+        30°ACW=240°CW: 240+178*sin(240°)=240-154.2=85.8≈87, 240-178*cos(240°)=240+89=329
+        60°ACW=210°CW: 240+178*sin(210°)=240-89=151, 240-178*cos(210°)=240+154.2=394.2≈395
+        90°ACW=180°CW: 240, 240+178=418
+        120°ACW=150°CW: 240+89=329, 418? no wait:
+          sin(150°)=0.5 → 240+178*0.5=240+89=329
+          cos(150°)=-0.866 → 240-178*(-0.866)=240+154.2=394.2≈394 ≈395 hmm let me be more precise
+        150°ACW=120°CW: 240+178*sin(120°)=240+154.2=394.2≈393, 240-178*cos(120°)=240+89=329
+        180°ACW=90°CW:  240+178=418, 240
+        210°ACW=60°CW:  240+178*sin(60°)=240+154.2=394.2≈393, 240-178*cos(60°)=240-89=151
+        240°ACW=30°CW:  240+178*sin(30°)=240+89=329, 240-178*cos(30°)=240-154.2=85.8≈85
+        270°ACW=0°CW:   240, 240-178=62
+        300°ACW=330°CW: 240+178*sin(330°)=240-89=151, 240-178*cos(330°)=240-154.2=85.8≈85
+        330°ACW=300°CW: 240+178*sin(300°)=240-154.2=85.8≈87, 240-178*cos(300°)=240-89=151
+      -->
+
+      <!-- QUADRANT FILLS -->
+      <path d="M 240 240 L 62 240 A 178 178 0 0 0 240 418 Z" fill="#9a5a4a" opacity="0.08"/>
+      <path d="M 240 240 L 240 418 A 178 178 0 0 0 418 240 Z" fill="#4a6a5a" opacity="0.08"/>
+      <path d="M 240 240 L 418 240 A 178 178 0 0 0 240 62  Z" fill="#5a7a52" opacity="0.08"/>
+      <path d="M 240 240 L 240 62  A 178 178 0 0 0 62 240  Z" fill="#c9a84c" opacity="0.08"/>
+
+      <!-- SECTION LINES -->
+      <line x1="62"  y1="240" x2="418" y2="240" stroke="#1a1814" stroke-width="0.8" stroke-dasharray="3 5" opacity="0.2"/>
+      <line x1="240" y1="62"  x2="240" y2="418" stroke="#1a1814" stroke-width="0.8" stroke-dasharray="3 5" opacity="0.2"/>
+      <line x1="87"  y1="329" x2="393" y2="151" stroke="#1a1814" stroke-width="1" opacity="0.3"/>
+      <line x1="152" y1="395" x2="328" y2="85"  stroke="#1a1814" stroke-width="1" opacity="0.3"/>
+      <line x1="328" y1="395" x2="152" y2="85"  stroke="#1a1814" stroke-width="1" opacity="0.3"/>
+      <line x1="393" y1="329" x2="87"  y2="151" stroke="#1a1814" stroke-width="1" opacity="0.3"/>
+
+      <!-- MAIN CIRCLE -->
+      <circle cx="240" cy="240" r="178" stroke="#1a1814" stroke-width="1.8" fill="none"/>
+
+      <!-- SIGN SLICES — interactive, each with fill + outer arc + labels -->
+      <!-- Aries: 9oc → pt1 ACW. fill from 62,240 to 87,329 -->
+      <g class="sign-slice" data-sign="aries">
+        <path class="slice-fill" d="M 240 240 L 62 240 A 178 178 0 0 0 87 329 Z" fill="#9a5a4a" opacity="0.0"/>
+        <path class="slice-arc"  d="M 62 240 A 178 178 0 0 0 87 329" stroke="#9a5a4a" stroke-width="3.5" fill="none" opacity="0.7"/>
+      </g>
+      <!-- Taurus: pt1 → pt2 -->
+      <g class="sign-slice" data-sign="taurus">
+        <path class="slice-fill" d="M 240 240 L 87 329 A 178 178 0 0 0 152 395 Z" fill="#9a5a4a" opacity="0.0"/>
+        <path class="slice-arc"  d="M 87 329 A 178 178 0 0 0 152 395" stroke="#9a5a4a" stroke-width="3.5" fill="none" opacity="0.5"/>
+      </g>
+      <!-- Gemini: pt2 → 6oc -->
+      <g class="sign-slice" data-sign="gemini">
+        <path class="slice-fill" d="M 240 240 L 152 395 A 178 178 0 0 0 240 418 Z" fill="#9a5a4a" opacity="0.0"/>
+        <path class="slice-arc"  d="M 152 395 A 178 178 0 0 0 240 418" stroke="#9a5a4a" stroke-width="3.5" fill="none" opacity="0.3"/>
+      </g>
+      <!-- Cancer: 6oc → pt4 -->
+      <g class="sign-slice" data-sign="cancer">
+        <path class="slice-fill" d="M 240 240 L 240 418 A 178 178 0 0 0 328 395 Z" fill="#4a6a5a" opacity="0.0"/>
+        <path class="slice-arc"  d="M 240 418 A 178 178 0 0 0 328 395" stroke="#4a6a5a" stroke-width="3.5" fill="none" opacity="0.7"/>
+      </g>
+      <!-- Leo: pt4 → pt5 -->
+      <g class="sign-slice" data-sign="leo">
+        <path class="slice-fill" d="M 240 240 L 328 395 A 178 178 0 0 0 393 329 Z" fill="#4a6a5a" opacity="0.0"/>
+        <path class="slice-arc"  d="M 328 395 A 178 178 0 0 0 393 329" stroke="#4a6a5a" stroke-width="3.5" fill="none" opacity="0.5"/>
+      </g>
+      <!-- Virgo: pt5 → 3oc -->
+      <g class="sign-slice" data-sign="virgo">
+        <path class="slice-fill" d="M 240 240 L 393 329 A 178 178 0 0 0 418 240 Z" fill="#4a6a5a" opacity="0.0"/>
+        <path class="slice-arc"  d="M 393 329 A 178 178 0 0 0 418 240" stroke="#4a6a5a" stroke-width="3.5" fill="none" opacity="0.3"/>
+      </g>
+      <!-- Libra: 3oc → pt7 -->
+      <g class="sign-slice" data-sign="libra">
+        <path class="slice-fill" d="M 240 240 L 418 240 A 178 178 0 0 0 393 151 Z" fill="#5a7a52" opacity="0.0"/>
+        <path class="slice-arc"  d="M 418 240 A 178 178 0 0 0 393 151" stroke="#5a7a52" stroke-width="3.5" fill="none" opacity="0.7"/>
+      </g>
+      <!-- Scorpio: pt7 → pt8 -->
+      <g class="sign-slice" data-sign="scorpio">
+        <path class="slice-fill" d="M 240 240 L 393 151 A 178 178 0 0 0 328 85 Z" fill="#5a7a52" opacity="0.0"/>
+        <path class="slice-arc"  d="M 393 151 A 178 178 0 0 0 328 85" stroke="#5a7a52" stroke-width="3.5" fill="none" opacity="0.5"/>
+      </g>
+      <!-- Sagittarius: pt8 → 12oc -->
+      <g class="sign-slice" data-sign="sagittarius">
+        <path class="slice-fill" d="M 240 240 L 328 85 A 178 178 0 0 0 240 62 Z" fill="#5a7a52" opacity="0.0"/>
+        <path class="slice-arc"  d="M 328 85 A 178 178 0 0 0 240 62" stroke="#5a7a52" stroke-width="3.5" fill="none" opacity="0.3"/>
+      </g>
+      <!-- Capricorn: 12oc → pt10 -->
+      <g class="sign-slice" data-sign="capricorn">
+        <path class="slice-fill" d="M 240 240 L 240 62 A 178 178 0 0 0 152 85 Z" fill="#c9a84c" opacity="0.0"/>
+        <path class="slice-arc"  d="M 240 62 A 178 178 0 0 0 152 85" stroke="#c9a84c" stroke-width="3.5" fill="none" opacity="0.7"/>
+      </g>
+      <!-- Aquarius: pt10 → pt11 -->
+      <g class="sign-slice" data-sign="aquarius">
+        <path class="slice-fill" d="M 240 240 L 152 85 A 178 178 0 0 0 87 151 Z" fill="#c9a84c" opacity="0.0"/>
+        <path class="slice-arc"  d="M 152 85 A 178 178 0 0 0 87 151" stroke="#c9a84c" stroke-width="3.5" fill="none" opacity="0.5"/>
+      </g>
+      <!-- Pisces: pt11 → 9oc -->
+      <g class="sign-slice" data-sign="pisces">
+        <path class="slice-fill" d="M 240 240 L 87 151 A 178 178 0 0 0 62 240 Z" fill="#c9a84c" opacity="0.0"/>
+        <path class="slice-arc"  d="M 87 151 A 178 178 0 0 0 62 240" stroke="#c9a84c" stroke-width="3.5" fill="none" opacity="0.3"/>
+      </g>
+
+      <!-- GLYPHS outside circle at r=196 -->
+      <!--
+        r=196, section midpoints (CW from 12):
+        Aries 255°:      (240+196*sin255, 240-196*cos255) = (240-189.3, 240+50.7) = (51,291)
+        Taurus 225°:     (240-138.6, 240+138.6) = (101,379)
+        Gemini 195°:     (240-50.7, 240+189.3) = (189,429)
+        Cancer 165°:     (240+50.7, 240+189.3) = (291,429)
+        Leo 135°:        (240+138.6, 240+138.6) = (379,379)
+        Virgo 105°:      (240+189.3, 240+50.7) = (429,291)
+        Libra 75°:       (240+189.3, 240-50.7) = (429,189)
+        Scorpio 45°:     (240+138.6, 240-138.6) = (379,101)
+        Sagittarius 15°: (240+50.7, 240-189.3) = (291,51)
+        Capricorn 345°:  (240-50.7, 240-189.3) = (189,51)
+        Aquarius 315°:   (240-138.6, 240-138.6) = (101,101)
+        Pisces 285°:     (240-189.3, 240-50.7) = (51,189)
+      -->
+      <text x="51"  y="295" text-anchor="middle" font-family="serif" font-size="18" fill="#9a5a4a">♈</text>
+      <text x="101" y="383" text-anchor="middle" font-family="serif" font-size="18" fill="#9a5a4a">♉</text>
+      <text x="189" y="433" text-anchor="middle" font-family="serif" font-size="18" fill="#9a5a4a">♊</text>
+      <text x="291" y="433" text-anchor="middle" font-family="serif" font-size="18" fill="#4a6a5a">♋</text>
+      <text x="379" y="383" text-anchor="middle" font-family="serif" font-size="18" fill="#4a6a5a">♌</text>
+      <text x="429" y="295" text-anchor="middle" font-family="serif" font-size="18" fill="#4a6a5a">♍</text>
+      <text x="429" y="193" text-anchor="middle" font-family="serif" font-size="18" fill="#5a7a52">♎</text>
+      <text x="379" y="105" text-anchor="middle" font-family="serif" font-size="18" fill="#5a7a52">♏</text>
+      <text x="291" y="55"  text-anchor="middle" font-family="serif" font-size="18" fill="#5a7a52">♐</text>
+      <text x="189" y="55"  text-anchor="middle" font-family="serif" font-size="18" fill="#c9a84c">♑</text>
+      <text x="101" y="105" text-anchor="middle" font-family="serif" font-size="18" fill="#c9a84c">♒</text>
+      <text x="51"  y="193" text-anchor="middle" font-family="serif" font-size="18" fill="#c9a84c">♓</text>
+
+      <!-- SIGN NAMES at r=132 inside -->
+      <!--
+        r=132, section midpoints:
+        Aries 255°:      (240+132*sin255, 240-132*cos255) = (240-127.5, 240+34.2) = (113,274)
+        Taurus 225°:     (240-93.3, 240+93.3) = (147,333)
+        Gemini 195°:     (240-34.2, 240+127.5) = (206,368)
+        Cancer 165°:     (240+34.2, 240+127.5) = (274,368)
+        Leo 135°:        (240+93.3, 240+93.3) = (333,333)
+        Virgo 105°:      (240+127.5, 240+34.2) = (368,274)
+        Libra 75°:       (240+127.5, 240-34.2) = (368,206)
+        Scorpio 45°:     (240+93.3, 240-93.3) = (333,147)
+        Sagittarius 15°: (240+34.2, 240-127.5) = (274,113)
+        Capricorn 345°:  (240-34.2, 240-127.5) = (206,113)
+        Aquarius 315°:   (240-93.3, 240-93.3) = (147,147)
+        Pisces 285°:     (240-127.5, 240-34.2) = (113,206)
+      -->
+      <text x="113" y="271" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#9a5a4a" letter-spacing="0.08em">ARIES</text>
+      <text x="147" y="330" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#9a5a4a" letter-spacing="0.08em">TAURUS</text>
+      <text x="206" y="365" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#9a5a4a" letter-spacing="0.08em">GEMINI</text>
+      <text x="274" y="365" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#4a6a5a" letter-spacing="0.08em">CANCER</text>
+      <text x="333" y="330" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#4a6a5a" letter-spacing="0.08em">LEO</text>
+      <text x="368" y="274" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#4a6a5a" letter-spacing="0.08em">VIRGO</text>
+      <text x="368" y="209" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#5a7a52" letter-spacing="0.08em">LIBRA</text>
+      <text x="333" y="150" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#5a7a52" letter-spacing="0.08em">SCORPIO</text>
+      <text x="274" y="116" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#5a7a52" letter-spacing="0.08em">SAGITT.</text>
+      <text x="206" y="116" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#c9a84c" letter-spacing="0.08em">CAPRIC.</text>
+      <text x="147" y="150" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#c9a84c" letter-spacing="0.08em">AQUARIUS</text>
+      <text x="113" y="209" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#c9a84c" letter-spacing="0.08em">PISCES</text>
+
+      <!-- Slow beat markers for Scorpio and Aquarius -->
+      <circle cx="333" cy="157" r="4" fill="none" stroke="#5a7a52" stroke-width="1.5" opacity="0.7"/>
+      <circle cx="147" cy="157" r="4" fill="none" stroke="#c9a84c" stroke-width="1.5" opacity="0.7"/>
+
+      <!-- Centre -->
+      <circle cx="240" cy="240" r="5" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.5"/>
+      <circle cx="240" cy="240" r="2.2" fill="#c9a84c"/>
+
+      <!-- Start/End point at 9 o'clock -->
+      <circle cx="62" cy="240" r="7" fill="#faf8f4" stroke="#c9a84c" stroke-width="1.8"/>
+      <circle cx="62" cy="240" r="2.8" fill="#c9a84c"/>
+
+      <!-- Anticlockwise arrow at 7 o'clock -->
+      <g transform="translate(87, 322) rotate(30)">
+        <path d="M -10 0 L 10 0 M 5 -5 L 10 0 L 5 5" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.6"/>
+      </g>
+
+      <!-- Hemisphere labels -->
+      <text x="240" y="218" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="11" fill="#1a1814" opacity="0.18">light</text>
+      <text x="240" y="268" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="11" fill="#1a1814" opacity="0.18">dark</text>
+      <text x="192" y="243" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#1a1814" opacity="0.15" transform="rotate(-90 192 243)">destructive</text>
+      <text x="290" y="243" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#1a1814" opacity="0.15" transform="rotate(90 290 243)">constructive</text>
+
+    </svg>
+  </div>
+
+  <!-- Wheel key -->
+  <div class="wheel-key">
+    <div class="key-item"><div class="key-dot" style="background:#9a5a4a"></div> Dark · Destructive</div>
+    <div class="key-item"><div class="key-dot" style="background:#4a6a5a"></div> Dark · Constructive</div>
+    <div class="key-item"><div class="key-dot" style="background:#5a7a52"></div> Light · Constructive</div>
+    <div class="key-item"><div class="key-dot" style="background:#c9a84c"></div> Light · Destructive</div>
+    <div class="key-item"><div class="key-dot" style="background:transparent;border:1.5px solid #7a746a;border-radius:50%"></div> Slow beat</div>
+  </div>
+
+</section>
+
+<div class="rule"><span>✦</span></div>
+
+<!-- SIGNS GRID -->
+<section class="signs-section">
+  <div class="signs-header">
+    <h2>The Twelve Positions</h2>
+    <p>Each sign is a complete description — its hemisphere, its side, its beat, its gender, and its rhythm.</p>
+  </div>
+
+  <div class="signs-grid">
+
+    <!-- ARIES -->
+    <a href="signs/aries.html" class="sign-card q-dd">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♈</span>
+        <span class="sign-beat-badge fast">fast beat</span>
+      </div>
+      <div class="sign-name">Aries</div>
+      <div class="sign-gender g-androgynous">androgynous</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Dark</span> · Destructive</div>
+        <div class="sign-tag"><span>Beginning</span> · Future</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- TAURUS -->
+    <a href="signs/taurus.html" class="sign-card q-dd">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♉</span>
+        <span class="sign-beat-badge fast">fast beat</span>
+      </div>
+      <div class="sign-name">Taurus</div>
+      <div class="sign-gender g-feminine">feminine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Dark</span> · Destructive</div>
+        <div class="sign-tag"><span>Middle</span> · Present</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- GEMINI -->
+    <a href="signs/gemini.html" class="sign-card q-dd">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♊</span>
+        <span class="sign-beat-badge fast">fast beat</span>
+      </div>
+      <div class="sign-name">Gemini</div>
+      <div class="sign-gender g-masculine">masculine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Dark</span> · Destructive</div>
+        <div class="sign-tag"><span>End</span> · Past</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- CANCER -->
+    <a href="signs/cancer.html" class="sign-card q-dc">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♋</span>
+        <span class="sign-beat-badge fast">fast beat</span>
+      </div>
+      <div class="sign-name">Cancer</div>
+      <div class="sign-gender g-feminine">feminine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Dark</span> · Constructive</div>
+        <div class="sign-tag"><span>Beginning</span> · Future</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- LEO -->
+    <a href="signs/leo.html" class="sign-card q-dc">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♌</span>
+        <span class="sign-beat-badge fast">fast beat</span>
+      </div>
+      <div class="sign-name">Leo</div>
+      <div class="sign-gender g-masculine">masculine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Dark</span> · Constructive</div>
+        <div class="sign-tag"><span>Middle</span> · Present</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- VIRGO -->
+    <a href="signs/virgo.html" class="sign-card q-dc">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♍</span>
+        <span class="sign-beat-badge fast">fast beat</span>
+      </div>
+      <div class="sign-name">Virgo</div>
+      <div class="sign-gender g-feminine">feminine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Dark</span> · Constructive</div>
+        <div class="sign-tag"><span>End</span> · Past</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- LIBRA -->
+    <a href="signs/libra.html" class="sign-card q-lc">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♎</span>
+        <span class="sign-beat-badge fast">fast beat</span>
+      </div>
+      <div class="sign-name">Libra</div>
+      <div class="sign-gender g-masculine">masculine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Light</span> · Constructive</div>
+        <div class="sign-tag"><span>Beginning</span> · Future</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- SCORPIO -->
+    <a href="signs/scorpio.html" class="sign-card q-lc">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♏</span>
+        <span class="sign-beat-badge slow">slow beat</span>
+      </div>
+      <div class="sign-name">Scorpio</div>
+      <div class="sign-gender g-feminine">feminine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Light</span> · Constructive</div>
+        <div class="sign-tag"><span>Middle</span> · Present</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- SAGITTARIUS -->
+    <a href="signs/sagittarius.html" class="sign-card q-lc">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♐</span>
+        <span class="sign-beat-badge fast">fast beat</span>
+      </div>
+      <div class="sign-name">Sagittarius</div>
+      <div class="sign-gender g-masculine">masculine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Light</span> · Constructive</div>
+        <div class="sign-tag"><span>End</span> · Past</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- CAPRICORN -->
+    <a href="signs/capricorn.html" class="sign-card q-ld">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♑</span>
+        <span class="sign-beat-badge fast">fast beat</span>
+      </div>
+      <div class="sign-name">Capricorn</div>
+      <div class="sign-gender g-feminine">feminine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Light</span> · Destructive</div>
+        <div class="sign-tag"><span>Beginning</span> · Future</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- AQUARIUS -->
+    <a href="signs/aquarius.html" class="sign-card q-ld">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♒</span>
+        <span class="sign-beat-badge slow">slow beat</span>
+      </div>
+      <div class="sign-name">Aquarius</div>
+      <div class="sign-gender g-masculine">masculine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Light</span> · Destructive</div>
+        <div class="sign-tag"><span>Middle</span> · Present</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+    <!-- PISCES -->
+    <a href="signs/pisces.html" class="sign-card q-ld">
+      <div class="sign-card-top">
+        <span class="sign-glyph">♓</span>
+        <span class="sign-beat-badge fast">fast beat</span>
+      </div>
+      <div class="sign-name">Pisces</div>
+      <div class="sign-gender g-feminine">feminine</div>
+      <div class="sign-tags">
+        <div class="sign-tag"><span>Light</span> · Destructive</div>
+        <div class="sign-tag"><span>End</span> · Past</div>
+      </div>
+      <span class="sign-card-arrow">→</span>
+    </a>
+
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 ClarityMap</p>
+  <p><a href="perspective.html">← The Perspective</a></p>
+</footer>
+
+<script>
+  // Hover: highlight slice on card hover and vice versa
+  const cards = document.querySelectorAll('.sign-card');
+  cards.forEach(card => {
+    const sign = card.href.split('/').pop().replace('.html','');
+    const slice = document.querySelector(`[data-sign="${sign}"]`);
+    if (!slice) return;
+    card.addEventListener('mouseenter', () => {
+      slice.querySelector('.slice-fill').style.opacity = '0.28';
+      slice.querySelector('.slice-arc').style.strokeWidth = '5';
+    });
+    card.addEventListener('mouseleave', () => {
+      slice.querySelector('.slice-fill').style.opacity = '0';
+      slice.querySelector('.slice-arc').style.strokeWidth = '3.5';
+    });
+  });
+</script>
+
+</body>
+</html>

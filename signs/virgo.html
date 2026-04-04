@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Virgo — Aletheia Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #faf8f4;
+      --ink: #1a1814;
+      --gold: #c9a84c;
+      --muted: #7a746a;
+      --border: #e2ddd6;
+      --g-feminine: #8a5a6a;
+      --g-masculine: #5a6a8a;
+      --sign-accent: #4a6a5a;
+      --sign-accent-soft: rgba(74,106,90,0.07);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 3rem;
+      background: rgba(250,248,244,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; letter-spacing: 0.14em; color: var(--ink); text-decoration: none; text-transform: uppercase; }
+    .nav-logo span { color: var(--gold); margin: 0 0.3rem; }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+    .sign-hero {
+      padding: 9rem 2rem 5rem; text-align: center;
+      border-bottom: 1px solid var(--border); position: relative;
+    }
+    .sign-hero::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 40%, rgba(74,106,90,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .sign-breadcrumb { font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); margin-bottom: 2.5rem; }
+    .sign-breadcrumb a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .sign-breadcrumb a:hover { color: var(--sign-accent); }
+    .sign-breadcrumb span { color: var(--border); margin: 0 0.8rem; }
+
+    .sign-glyph-large { font-size: clamp(4rem, 12vw, 7rem); color: var(--sign-accent); line-height: 1; margin-bottom: 1rem; opacity: 0.85; }
+    .sign-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 300; color: var(--ink); letter-spacing: 0.06em; line-height: 1; margin-bottom: 1.2rem; }
+    .sign-tagline { font-family: 'Cormorant Garamond', serif; font-size: clamp(1rem, 2.5vw, 1.3rem); font-style: italic; color: var(--muted); font-weight: 300; margin-bottom: 2rem; }
+    .sign-badges { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+    .badge { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.35rem 0.9rem; border-radius: 2px; }
+    .badge-feminine  { background: rgba(138,90,106,0.1); color: var(--g-feminine); border: 1px solid rgba(138,90,106,0.25); }
+    .badge-quadrant  { background: rgba(74,106,90,0.1);  color: var(--sign-accent); border: 1px solid rgba(74,106,90,0.28); }
+    .badge-beat      { background: rgba(26,24,20,0.06);  color: var(--muted);       border: 1px solid var(--border); }
+    .badge-position  { background: rgba(26,24,20,0.06);  color: var(--muted);       border: 1px solid var(--border); }
+
+    .sign-body { max-width: 1100px; margin: 0 auto; padding: 5rem 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+    @media (max-width: 760px) { .sign-body { grid-template-columns: 1fr; gap: 3rem; padding: 3rem 1.5rem; } }
+
+    .wheel-context { display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
+    .wheel-label { font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+    .wheel-context svg { width: 100%; max-width: 300px; }
+
+    .attributes-block { display: flex; flex-direction: column; }
+    .attr-row { display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--border); }
+    .attr-row:first-child { border-top: 1px solid var(--border); }
+    .attr-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+    .attr-value { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-weight: 400; color: var(--ink); text-align: right; }
+    .attr-value.feminine { color: var(--g-feminine); }
+    .attr-value.sage     { color: var(--sign-accent); }
+
+    .section-divider { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    .section-divider hr { border: none; border-top: 1px solid var(--border); }
+
+    .sign-prose { max-width: 700px; margin: 0 auto; padding: 5rem 2rem; }
+    .prose-eyebrow { font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--sign-accent); margin-bottom: 1rem; }
+    .prose-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 300; color: var(--ink); margin-bottom: 2.5rem; line-height: 1.2; }
+    .prose-block { margin-bottom: 2rem; }
+    .prose-block p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.18rem); font-weight: 300; line-height: 1.9; color: var(--ink); }
+    .prose-block p + p { margin-top: 1.2rem; }
+    .prose-callout { border-left: 2px solid var(--sign-accent); padding: 1.2rem 1.5rem; margin: 2.5rem 0; background: var(--sign-accent-soft); }
+    .prose-callout p { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 2vw, 1.2rem); font-style: italic; font-weight: 300; color: var(--ink); line-height: 1.8; }
+    .prose-sub-heading { font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.8rem; margin-top: 2.5rem; }
+
+    /* threshold callout — marks the crossing into light */
+    .threshold-block {
+      border: 1px solid rgba(74,106,90,0.3);
+      padding: 1.8rem 2rem; margin: 2.5rem 0; border-radius: 2px;
+      background: rgba(74,106,90,0.04);
+      display: flex; gap: 1.2rem; align-items: flex-start;
+    }
+    .threshold-mark {
+      font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300;
+      color: var(--sign-accent); line-height: 1; flex-shrink: 0; margin-top: 0.1rem;
+      opacity: 0.6;
+    }
+    .threshold-block p { font-family: 'Cormorant Garamond', serif; font-size: clamp(0.95rem, 1.8vw, 1.1rem); font-weight: 300; line-height: 1.8; color: var(--muted); }
+
+    .sign-nav-strip { border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto 1fr; max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    .sign-nav-item { padding: 2.5rem 0; display: flex; flex-direction: column; gap: 0.4rem; text-decoration: none; transition: opacity 0.2s; }
+    .sign-nav-item:hover { opacity: 0.7; }
+    .sign-nav-item.prev   { align-items: flex-start; }
+    .sign-nav-item.next   { align-items: flex-end; grid-column: 3; }
+    .sign-nav-item.center { align-items: center; grid-column: 2; justify-content: center; padding: 2.5rem 2rem; }
+    .nav-direction   { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+    .nav-sign-glyph  { font-size: 1.4rem; color: var(--muted); }
+    .nav-sign-name   { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 300; color: var(--ink); }
+    .nav-back-zodiac { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+    .nav-back-zodiac:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="../index.html">Aletheia <span>·</span> Project</a>
+    <ul class="nav-links">
+      <li><a href="../perspective.html">Perspective</a></li>
+      <li><a href="../zodiac.html" class="active">The Zodiac</a></li>
+      <li><a href="../observations.html">Observations</a></li>
+      <li><a href="../about.html">The Traveller</a></li>
+    </ul>
+  </nav>
+
+  <header class="sign-hero">
+    <p class="sign-breadcrumb">
+      <a href="../zodiac.html">The Zodiac</a>
+      <span>/</span>
+      Sign VI of XII
+    </p>
+    <div class="sign-glyph-large">♍</div>
+    <h1 class="sign-name">Virgo</h1>
+    <p class="sign-tagline">The Last Dark Sign. The Work Made Ready.</p>
+    <div class="sign-badges">
+      <span class="badge badge-feminine">Feminine</span>
+      <span class="badge badge-quadrant">Dark · Constructive</span>
+      <span class="badge badge-beat">Fast Beat</span>
+      <span class="badge badge-position">End</span>
+    </div>
+  </header>
+
+  <div class="sign-body">
+
+    <div class="wheel-context">
+      <p class="wheel-label">Position in the wheel</p>
+
+      <svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Dark+destructive (very muted) -->
+        <path d="M 140 140 L 40 140 A 100 100 0 0 0 53.4 190 Z"  fill="rgba(154,90,74,0.07)" stroke="rgba(154,90,74,0.15)" stroke-width="0.5"/>
+        <path d="M 140 140 L 53.4 190 A 100 100 0 0 0 90 226.6 Z" fill="rgba(154,90,74,0.06)" stroke="rgba(154,90,74,0.13)" stroke-width="0.5"/>
+        <path d="M 140 140 L 90 226.6 A 100 100 0 0 0 140 240 Z"  fill="rgba(154,90,74,0.05)" stroke="rgba(154,90,74,0.11)" stroke-width="0.5"/>
+
+        <!-- Dark+constructive Cancer, Leo (muted) -->
+        <path d="M 140 140 L 140 240 A 100 100 0 0 0 190 226.6 Z" fill="rgba(74,106,90,0.1)"  stroke="rgba(74,106,90,0.22)" stroke-width="0.5"/>
+        <path d="M 140 140 L 190 226.6 A 100 100 0 0 0 226.6 190 Z" fill="rgba(74,106,90,0.08)" stroke="rgba(74,106,90,0.18)" stroke-width="0.5"/>
+
+        <!-- VIRGO sector — highlighted (P5=226.6,190 to P6=240,140) -->
+        <path d="M 140 140 L 226.6 190 A 100 100 0 0 0 240 140 Z"
+              fill="rgba(74,106,90,0.3)" stroke="#4a6a5a" stroke-width="1.5"/>
+
+        <!-- Light half (muted) -->
+        <path d="M 140 140 L 240 140 A 100 100 0 0 0 226.6 90 Z"  fill="rgba(90,122,82,0.09)" stroke="rgba(90,122,82,0.2)"  stroke-width="0.5"/>
+        <path d="M 140 140 L 226.6 90 A 100 100 0 0 0 190 53.4 Z" fill="rgba(90,122,82,0.07)" stroke="rgba(90,122,82,0.16)" stroke-width="0.5"/>
+        <path d="M 140 140 L 190 53.4 A 100 100 0 0 0 140 40 Z"   fill="rgba(90,122,82,0.05)" stroke="rgba(90,122,82,0.12)" stroke-width="0.5"/>
+        <path d="M 140 140 L 140 40 A 100 100 0 0 0 90 53.4 Z"    fill="rgba(138,122,26,0.09)" stroke="rgba(138,122,26,0.2)"  stroke-width="0.5"/>
+        <path d="M 140 140 L 90 53.4 A 100 100 0 0 0 53.4 90 Z"   fill="rgba(138,122,26,0.07)" stroke="rgba(138,122,26,0.16)" stroke-width="0.5"/>
+        <path d="M 140 140 L 53.4 90 A 100 100 0 0 0 40 140 Z"    fill="rgba(138,122,26,0.05)" stroke="rgba(138,122,26,0.12)" stroke-width="0.5"/>
+
+        <circle cx="140" cy="140" r="100" fill="none" stroke="#4a6a5a" stroke-width="1" opacity="0.35"/>
+
+        <!-- Dark/light boundary at 3 o'clock — subtle highlight -->
+        <line x1="140" y1="140" x2="240" y2="140" stroke="rgba(74,106,90,0.4)" stroke-width="1" stroke-dasharray="none"/>
+
+        <line x1="40" y1="140" x2="240" y2="140"  stroke="rgba(26,24,20,0.13)" stroke-width="0.8" stroke-dasharray="3,4"/>
+        <line x1="140" y1="40" x2="140" y2="240"   stroke="rgba(26,24,20,0.13)" stroke-width="0.8" stroke-dasharray="3,4"/>
+        <circle cx="40" cy="140" r="3" fill="rgba(154,90,74,0.4)"/>
+
+        <!-- 3 o'clock marker — dark/light crossing -->
+        <circle cx="240" cy="140" r="4" fill="none" stroke="rgba(74,106,90,0.5)" stroke-width="1"/>
+        <text x="252" y="143" font-family="'Inter',sans-serif" font-size="5.5" fill="rgba(74,106,90,0.55)" letter-spacing="0.06em">light →</text>
+
+        <!-- Spokes -->
+        <line x1="140" y1="140" x2="53.4"  y2="190"  stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="90"    y2="226.6" stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="140"   y2="240"   stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="190"   y2="226.6" stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="226.6" y2="190"   stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="226.6" y2="90"    stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="190"   y2="53.4"  stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="140"   y2="40"    stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="90"    y2="53.4"  stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+        <line x1="140" y1="140" x2="53.4"  y2="90"    stroke="rgba(26,24,20,0.08)" stroke-width="0.5"/>
+
+        <circle cx="140" cy="140" r="76" fill="none" stroke="rgba(26,24,20,0.06)" stroke-width="0.6"/>
+
+        <!-- Virgo label — midpoint 105° from 12: r=60 → x=140+56=196, y=140+15=155 -->
+        <text x="204" y="158"
+              font-family="'Cormorant Garamond', serif" font-size="9.5" font-weight="600"
+              fill="#4a6a5a" text-anchor="middle">Virgo</text>
+        <!-- Glyph outside — r=88, 105°: x=225, y=163 -->
+        <text x="234" y="174"
+              font-family="serif" font-size="11" fill="#4a6a5a" text-anchor="middle" opacity="0.9">♍</text>
+
+        <!-- Other glyphs -->
+        <text x="22"  y="153" font-family="serif" font-size="9" fill="rgba(154,90,74,0.3)"  text-anchor="middle">♈</text>
+        <text x="62"  y="210" font-family="serif" font-size="9" fill="rgba(154,90,74,0.26)" text-anchor="middle">♉</text>
+        <text x="108" y="238" font-family="serif" font-size="9" fill="rgba(154,90,74,0.23)" text-anchor="middle">♊</text>
+        <text x="164" y="251" font-family="serif" font-size="9" fill="rgba(74,106,90,0.38)" text-anchor="middle">♋</text>
+        <text x="212" y="220" font-family="serif" font-size="9" fill="rgba(74,106,90,0.35)" text-anchor="middle">♌</text>
+        <text x="250" y="148" font-family="serif" font-size="9" fill="rgba(90,122,82,0.4)"  text-anchor="middle">♎</text>
+        <text x="227" y="100" font-family="serif" font-size="9" fill="rgba(90,122,82,0.32)" text-anchor="middle">♏</text>
+        <text x="196" y="67"  font-family="serif" font-size="9" fill="rgba(90,122,82,0.27)" text-anchor="middle">♐</text>
+        <text x="148" y="26"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.38)" text-anchor="middle">♑</text>
+        <text x="88"  y="47"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.3)" text-anchor="middle">♒</text>
+        <text x="46"  y="95"  font-family="serif" font-size="9" fill="rgba(138,122,26,0.38)" text-anchor="middle">♓</text>
+
+        <circle cx="140" cy="140" r="2.5" fill="rgba(26,24,20,0.22)"/>
+        <text x="140" y="158" font-family="'Inter',sans-serif" font-size="6.5" fill="rgba(26,24,20,0.27)" text-anchor="middle" letter-spacing="0.1em">anticlockwise</text>
+      </svg>
+
+      <p class="wheel-label" style="color: var(--sign-accent); opacity: 0.85;">VI of XII · last sign of the dark</p>
+    </div>
+
+    <div class="attributes-block">
+      <div class="attr-row">
+        <span class="attr-label">Sign</span>
+        <span class="attr-value">VI — Virgo ♍</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Gender</span>
+        <span class="attr-value feminine">Feminine</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Quadrant</span>
+        <span class="attr-value sage">Dark · Constructive</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Position within quadrant</span>
+        <span class="attr-value">End</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Beat</span>
+        <span class="attr-value">Fast — builds</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Polarity</span>
+        <span class="attr-value">The work made whole</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Follows</span>
+        <span class="attr-value">Leo (middle · masculine)</span>
+      </div>
+      <div class="attr-row">
+        <span class="attr-label">Precedes</span>
+        <span class="attr-value">Libra (beginning · masculine)</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section-divider"><hr/></div>
+
+  <section class="sign-prose">
+    <p class="prose-eyebrow">The Traveller's Observation</p>
+    <h2 class="prose-heading">Finishing is not the same as completing. Virgo knows the difference.</h2>
+
+    <div class="prose-block">
+      <p>Cancer began the construction in the dark. Leo drove it with full force. Virgo is the last act — the one that takes what Leo built and makes it ready. Not just done, but correct. Not just complete, but whole. The feminine end position does not simply stop the work. It brings it to a state where it can actually hold.</p>
+      <p>Virgo is also the last dark sign. After it, the wheel crosses the horizontal line into the light half. Everything built in the dark — all six signs of interior work — hands off here. What Virgo produces is what the light will see when it arrives. There is no second chance. The work is what it is. Virgo makes sure it is what it should be.</p>
+    </div>
+
+    <div class="prose-callout">
+      <p>Virgo cannot leave a thing incomplete. Not because it is perfectionistic — because it can feel the difference between something that will hold and something that will not. That feeling does not switch off until the work is actually done.</p>
+    </div>
+
+    <p class="prose-sub-heading">The feminine end</p>
+    <div class="prose-block">
+      <p>The feminine energy at the end of a quadrant is discerning. Where the masculine end (Gemini) completes by moving forward and departing, the feminine end completes by returning — circling back through what has been built, noticing what is not yet right, correcting it. Virgo does the final pass. The structural check. The thing that, if skipped, means the building looks finished but will fail under pressure.</p>
+      <p>This is not nitpicking. It is the necessary function of the end position in a constructive quadrant. Something is being built that will have to stand. The last quality of the dark+constructive work has to be someone who cares whether it stands. That is Virgo.</p>
+    </div>
+
+    <p class="prose-sub-heading">Dark and constructive — the last one</p>
+    <div class="prose-block">
+      <p>The dark+constructive quadrant builds in the interior, in the unseen. Of all the quadrants, this one is the most private. The work is done before it is visible, before it is validated, before anyone else can judge it. Virgo carries the most weight of this: it is the final act of dark interior work, and it completes that work knowing that what it produces is about to step into the light.</p>
+      <p>There is a particular kind of care that comes from finishing something in the dark that is about to be seen. Virgo inhabits that threshold. Not anxious about the exposure — attentive to it. The work needs to be right before the light reaches it, not because Virgo fears judgement, but because getting it right is the job.</p>
+    </div>
+
+    <div class="threshold-block">
+      <span class="threshold-mark">→</span>
+      <p>Virgo stands at the boundary of the dark and the light. It is the last sign before the wheel crosses into the visible world. What it completes in the dark is the foundation everything in the light half is built upon. The light half could not function without the finished dark work that Virgo delivers.</p>
+    </div>
+
+    <p class="prose-sub-heading">The fast beat</p>
+    <div class="prose-block">
+      <p>Virgo is the sixth and final sawtooth tooth — the last rising arc of the dark half. It enters at zero and builds toward its peak, just as each dark sign does. At the peak of Virgo's arc, the dark half is complete. The wheel tips into the light. The sawtooth does not rise again until the next cycle begins. Virgo carries the last of the building energy — focused, accumulating, purposeful — all the way to the threshold.</p>
+    </div>
+
+    <p class="prose-sub-heading">What this looks like in a person</p>
+    <div class="prose-block">
+      <p>Virgo people complete things properly. Not with the swift departing completion of Gemini, not with the grinding endurance of Taurus — but with the careful, thorough attention of someone who cannot put their name on something they know is not ready. They return to the work. They find the flaw others missed. They make the adjustment that turns a good thing into a reliable one.</p>
+      <p>They are often the person who makes other people's work actually function. They are not always the originator. That is not their position on the wheel. Their position is the end of the building — and the end of the building is where the difference between a structure that stands and a structure that collapses is decided.</p>
+      <p>The reputation for being critical is real, but it comes from the same source as everything else: Virgo can feel when something is not complete. The critical quality is not about other people — it is the internal sensitivity of the end position registering incompleteness. Turned inward, it is the perfectionist who cannot stop working. Turned outward, it is the one who notices what everyone else has stopped seeing.</p>
+    </div>
+
+    <p class="prose-sub-heading">What comes after</p>
+    <div class="prose-block">
+      <p>The sign that follows Virgo is Libra — the beginning of the light+constructive quadrant. Libra enters the visible world and begins building in the light with other people. But Libra can only do that because Virgo finished the dark work. The collaboration, the beauty, the balance that Libra works with — all of it is possible because what was built in the dark is solid. Virgo is the reason the visible world has something real to stand on.</p>
+    </div>
+
+  </section>
+
+  <div class="sign-nav-strip">
+    <a class="sign-nav-item prev" href="leo.html">
+      <span class="nav-direction">← Previous</span>
+      <span class="nav-sign-glyph">♌</span>
+      <span class="nav-sign-name">Leo</span>
+    </a>
+    <a class="sign-nav-item center" href="../zodiac.html">
+      <span class="nav-back-zodiac">↑ All signs</span>
+    </a>
+    <a class="sign-nav-item next" href="libra.html">
+      <span class="nav-direction">Next →</span>
+      <span class="nav-sign-glyph">♎</span>
+      <span class="nav-sign-name">Libra</span>
+    </a>
+  </div>
+
+</body>
+</html>
