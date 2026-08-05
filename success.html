@@ -15,408 +15,141 @@
       --muted:  #6b6b60;
       --border: #d8d3c8;
       --dark:   #111110;
-      --q-dd:   #8b5a4a;
-      --q-dc:   #4a6b5a;
-      --q-lc:   #3a6b4a;
-      --q-ld:   #7a6b3a;
     }
-
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: var(--cream);
-      color: var(--ink);
-      min-height: 100vh;
-    }
+    body { font-family: 'Inter', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; }
 
     nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 1.2rem 3rem;
-      border-bottom: 1px solid var(--border);
-      background: var(--cream);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem; border-bottom: 1px solid var(--border); background: var(--cream);
     }
     .nav-logo {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.5rem;
-      font-weight: 300;
-      letter-spacing: 0.12em;
-      text-decoration: none;
-      color: var(--ink);
+      font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300;
+      letter-spacing: 0.12em; text-decoration: none; color: var(--ink);
     }
     .nav-links { display: flex; gap: 2rem; list-style: none; }
-    .nav-links a {
-      font-size: 0.78rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      text-decoration: none;
-    }
+    .nav-links a { font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
 
-    /* ── STATES ── */
-    #state-loading,
-    #state-error,
-    #state-reading { display: none; }
+    #state-loading, #state-error, #state-reading { display: none; }
 
-    /* Loading */
-    #state-loading {
-      text-align: center;
-      padding: 8rem 2rem;
-    }
+    #state-loading { text-align: center; padding: 8rem 2rem; }
     .spinner-ring {
-      width: 60px; height: 60px;
-      border: 4px solid var(--border);
-      border-top-color: var(--gold);
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      margin: 0 auto 2rem;
+      width: 60px; height: 60px; border: 4px solid var(--border); border-top-color: var(--gold);
+      border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 2rem;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    #state-loading h2 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.8rem;
-      font-weight: 300;
-      margin-bottom: 0.5rem;
-    }
-    #state-loading p {
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
+    #state-loading h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 300; margin-bottom: 0.5rem; }
+    #state-loading p { color: var(--muted); font-size: 0.88rem; }
 
-    /* Error */
-    #state-error {
-      max-width: 560px;
-      margin: 6rem auto;
-      padding: 2rem;
-      text-align: center;
-    }
-    #state-error h2 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.8rem;
-      margin-bottom: 1rem;
-      color: #8b2020;
-    }
-    #state-error p {
-      color: var(--muted);
-      line-height: 1.7;
-      margin-bottom: 1.5rem;
-    }
-    #error-detail {
-      font-size: 0.82rem;
-      color: var(--muted);
-      font-family: monospace;
-      margin-bottom: 2rem;
-    }
+    #state-error { max-width: 560px; margin: 6rem auto; padding: 2rem; text-align: center; }
+    #state-error h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin-bottom: 1rem; color: #8b2020; }
+    #state-error p { color: var(--muted); line-height: 1.7; margin-bottom: 1.5rem; }
+    #error-detail { font-size: 0.82rem; color: var(--muted); font-family: monospace; margin-bottom: 2rem; }
     .back-btn {
-      display: inline-block;
-      padding: 0.75rem 2rem;
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      font-size: 0.8rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      text-decoration: none;
-      border-radius: 3px;
+      display: inline-block; padding: 0.75rem 2rem; border: 1px solid var(--gold);
+      color: var(--gold); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
+      text-decoration: none; border-radius: 3px;
     }
 
-    /* ── READING ── */
-    #state-reading {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 5rem 2rem 8rem;
-    }
+    #state-reading { max-width: 820px; margin: 0 auto; padding: 5rem 2rem 8rem; }
 
-    /* Header */
-    .reading-header {
-      text-align: center;
-      margin-bottom: 4rem;
-      padding-bottom: 3rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .reading-date {
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 0.8rem;
-    }
-    .reading-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(2rem, 4vw, 3rem);
-      font-weight: 300;
-      margin-bottom: 0.5rem;
-    }
-    .reading-subtitle {
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
+    .reading-header { text-align: center; margin-bottom: 4rem; padding-bottom: 3rem; border-bottom: 1px solid var(--border); }
+    .reading-date { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; }
+    .reading-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem,4vw,3rem); font-weight: 300; margin-bottom: 0.5rem; }
+    .reading-subtitle { color: var(--muted); font-size: 0.88rem; }
 
-    /* Sign pair */
-    .sign-pair {
-      display: flex;
-      justify-content: center;
-      gap: 3rem;
-      margin: 2.5rem 0;
-    }
-    .sign-card {
-      text-align: center;
-      padding: 1.5rem 2rem;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      min-width: 140px;
-    }
-    .sign-card .axis {
-      font-size: 0.65rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.4rem;
-    }
-    .sign-card .sign-name {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.5rem;
-      font-weight: 400;
-      color: var(--ink);
-    }
-    .sign-card .sign-keywords {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 0.3rem;
-      line-height: 1.4;
-    }
+    .sign-pair { display: flex; justify-content: center; gap: 3rem; margin: 2.5rem 0; }
+    .sign-card { text-align: center; padding: 1.5rem 2rem; border: 1px solid var(--border); border-radius: 4px; min-width: 140px; }
+    .sign-card .axis { font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem; }
+    .sign-card .sign-name { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 400; color: var(--ink); }
+    .sign-card .sign-keywords { font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; line-height: 1.4; }
 
-    /* Section titles */
-    .section-title {
-      font-size: 0.68rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 0.4rem;
-    }
-    .section-h {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.4rem;
-      font-weight: 400;
-      margin-bottom: 1.2rem;
-    }
+    .section-title { font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem; }
+    .section-h { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 400; margin-bottom: 1.2rem; }
 
-    /* Narrative */
-    .narrative-section {
-      margin: 3rem 0;
-      padding: 3rem;
-      background: var(--dark);
-      color: var(--cream);
-      border-radius: 6px;
-    }
+    .narrative-section { margin: 3rem 0; padding: 3rem; background: var(--dark); color: var(--cream); border-radius: 6px; }
     .narrative-section .section-title { color: var(--gold); opacity: 0.7; }
     .narrative-section .section-h { color: var(--cream); }
-    #narrative-text {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.12rem;
-      line-height: 1.85;
-      color: rgba(248,245,238,0.88);
-    }
+    #narrative-text { font-family: 'Cormorant Garamond', serif; font-size: 1.12rem; line-height: 1.85; color: rgba(248,245,238,0.88); }
     #narrative-text p { margin-bottom: 1.2rem; }
     #narrative-text p:last-child { margin-bottom: 0; }
 
-    /* Detail grid */
-    .detail-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-      margin: 2rem 0;
-    }
-    .detail-card {
-      padding: 1.5rem;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-    }
-    .detail-card .card-label {
-      font-size: 0.65rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.3rem;
-    }
-    .detail-card .card-value {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.2rem;
-      color: var(--ink);
-      margin-bottom: 0.5rem;
-    }
-    .detail-card .card-desc {
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.6;
-    }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0; }
+    .detail-card { padding: 1.5rem; border: 1px solid var(--border); border-radius: 4px; }
+    .detail-card .card-label { font-size: 0.65rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.3rem; }
+    .detail-card .card-value { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--ink); margin-bottom: 0.5rem; }
+    .detail-card .card-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
 
-    /* Declination table */
-    .dec-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 1rem 0 2rem;
-      font-size: 0.88rem;
-    }
-    .dec-table th {
-      text-align: left;
-      font-size: 0.65rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 0.5rem 0.8rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .dec-table td {
-      padding: 0.65rem 0.8rem;
-      border-bottom: 1px solid #eceae3;
-      vertical-align: top;
-    }
-    .dec-table td:first-child {
-      font-weight: 500;
-      color: var(--ink);
-      text-transform: capitalize;
-    }
+    .dec-table { width: 100%; border-collapse: collapse; margin: 1rem 0 2rem; font-size: 0.88rem; }
+    .dec-table th { text-align: left; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--border); }
+    .dec-table td { padding: 0.65rem 0.8rem; border-bottom: 1px solid #eceae3; vertical-align: top; }
+    .dec-table td:first-child { font-weight: 500; color: var(--ink); text-transform: capitalize; }
     .dec-table td.zone-mental { color: #4a6b8a; }
     .dec-table td.zone-motivation { color: var(--gold); }
-    .dec-table td.zone-physical { color: var(--q-dd); }
+    .dec-table td.zone-physical { color: #8b5a4a; }
 
-    /* Print / download */
-    .actions {
-      display: flex;
-      gap: 1rem;
-      justify-content: center;
-      margin-top: 4rem;
-      padding-top: 3rem;
-      border-top: 1px solid var(--border);
-    }
-    .action-btn {
-      padding: 0.75rem 1.8rem;
-      border: 1px solid var(--border);
-      background: transparent;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      cursor: pointer;
-      border-radius: 3px;
-      color: var(--muted);
-      transition: all 0.2s;
-    }
+    .journey-step { text-align: center; margin: 2.5rem 0 1rem; padding: 2rem; border: 1px solid var(--border); border-radius: 4px; background: #fdfbf7; }
+    .journey-label { font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+    .journey-number { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem,8vw,5rem); font-weight: 300; color: var(--ink); line-height: 1; margin-bottom: 0.2rem; }
+    .journey-of { font-size: 0.75rem; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 0.8rem; }
+    .journey-sign { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; font-style: italic; color: var(--ink); margin-bottom: 0.4rem; }
+    .journey-theme { font-size: 0.82rem; color: var(--muted); line-height: 1.6; max-width: 480px; margin: 0 auto; }
+
+    .chart-section { margin: 3rem 0; text-align: center; }
+    #wheel-chart { display: block; margin: 0 auto; max-width: 100%; }
+    #wheel-chart canvas { display: block; max-width: 100%; }
+
+    .actions { display: flex; gap: 1rem; justify-content: center; margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--border); }
+    .action-btn { padding: 0.75rem 1.8rem; border: 1px solid var(--border); background: transparent; font-family: 'Inter', sans-serif; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; border-radius: 3px; color: var(--muted); transition: all 0.2s; }
     .action-btn:hover { border-color: var(--ink); color: var(--ink); }
-    .action-btn.primary {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: var(--dark);
-    }
+    .action-btn.primary { background: var(--gold); border-color: var(--gold); color: var(--dark); }
     .action-btn.primary:hover { opacity: 0.85; }
 
-    @media print {
-      nav, .actions { display: none; }
-      .narrative-section { background: white; color: var(--ink); border: 1px solid var(--border); }
-      #narrative-text { color: var(--ink); }
-    }
+    .ambiguous-section { display: none; margin-bottom: 3rem; padding: 2rem; border: 1px solid var(--gold); border-radius: 4px; background: #fdf9f2; }
+    .ambig-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+    .ambig-intro { font-size: 0.9rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.8rem; }
+    .ambig-options { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .ambig-option { padding: 1.5rem; border: 1px solid var(--border); border-radius: 4px; background: var(--cream); }
+    .ambig-option-num { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 500; color: var(--ink); margin-bottom: 0.3rem; }
+    .ambig-option-keywords { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; }
+    .ambig-option-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.65; }
 
-    @media (max-width: 640px) {
-      nav { padding: 1rem 1.5rem; }
-      #state-reading { padding: 3rem 1.2rem 5rem; }
-      .sign-pair { gap: 1rem; }
-      .detail-grid { grid-template-columns: 1fr; }
-      .narrative-section { padding: 2rem 1.5rem; }
-    }
-
-    /* ── AMBIGUOUS HOUSE OPTIONS ── */
-    .ambiguous-section {
-      display: none;
-      margin-bottom: 3rem;
-      padding: 2rem;
-      border: 1px solid var(--gold);
-      border-radius: 4px;
-      background: #fdf9f2;
-    }
-    .ambig-label {
-      font-size: 0.68rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 0.6rem;
-    }
-    .ambig-intro {
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.6;
-      margin-bottom: 1.8rem;
-    }
-    .ambig-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.5rem;
-    }
-    .ambig-option {
-      padding: 1.5rem;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: var(--cream);
-    }
-    .ambig-option-num {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.2rem;
-      font-weight: 500;
-      color: var(--ink);
-      margin-bottom: 0.3rem;
-    }
-    .ambig-option-keywords {
-      font-size: 0.72rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--gold);
-      margin-bottom: 0.8rem;
-    }
-    .ambig-option-desc {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.65;
-    }
-    @media (max-width: 640px) {
-      .ambig-options { grid-template-columns: 1fr; }
-    }
+    @media print { nav, .actions { display: none; } .narrative-section { background: white; color: var(--ink); border: 1px solid var(--border); } #narrative-text { color: var(--ink); } }
+    @media (max-width: 640px) { nav { padding: 1rem 1.5rem; } #state-reading { padding: 3rem 1.2rem 5rem; } .sign-pair { gap: 1rem; } .detail-grid { grid-template-columns: 1fr; } .narrative-section { padding: 2rem 1.5rem; } .ambig-options { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
 
 <nav>
-  <a class="nav-logo" href="index.html">CLARITYMAP</a>
+  <a class='nav-logo' href='/'>CLARITYMAP</a>
   <ul class="nav-links">
-    <li><a href="zodiac.html">The Model</a></li>
-    <li><a href="observations.html">Observations</a></li>
-    <li><a href="about.html">The Traveller</a></li>
+    <li><a href='/zodiac'>The Model</a></li>
+    <li><a href='/observations'>Observations</a></li>
+    <li><a href='/about'>The Traveller</a></li>
+    <li><a href='/journey'>Journey</a></li>
+    <li><a href='/journeyspark'>Spark</a></li>
   </ul>
 </nav>
 
-<!-- STATE: Loading -->
 <div id="state-loading">
   <div class="spinner-ring"></div>
   <h2>Computing your reading&hellip;</h2>
-  <p>This takes a moment. Please do not close this page.</p>
+  <p id="loading-msg">This usually takes 20–40 seconds. Please do not close this page.</p>
 </div>
 
-<!-- STATE: Error -->
 <div id="state-error">
   <h2>Something went wrong</h2>
   <p>Your reading could not be generated. Please return to the reading page and try again.</p>
   <p id="error-detail"></p>
-  <a href="reading.html" class="back-btn">Try Again</a>
+  <a class='back-btn' href='/reading'>Try Again</a>
 </div>
 
-<!-- STATE: Reading -->
 <div id="state-reading">
 
   <div class="reading-header">
     <div class="reading-date" id="reading-date"></div>
     <h1 class="reading-title">Your ClarityMap Reading</h1>
     <p class="reading-subtitle">Computed from birth geometry. This reading belongs to you alone.</p>
-
     <div class="sign-pair">
       <div class="sign-card">
         <div class="axis">World Sign — Origin</div>
@@ -431,7 +164,20 @@
     </div>
   </div>
 
-  <!-- Ambiguous house options (shown when birth time is near a cusp) -->
+  <div class="journey-step">
+    <div class="journey-label">Your Step on the Journey</div>
+    <div class="journey-number" id="journey-number">—</div>
+    <div class="journey-of">of 84</div>
+    <div class="journey-sign" id="journey-sign"></div>
+    <div class="journey-theme" id="journey-theme"></div>
+  </div>
+
+  <div class="chart-section">
+    <div class="section-title">The Chart</div>
+    <h2 class="section-h">Your Complete Map</h2>
+    <div id="wheel-chart"></div>
+  </div>
+
   <div class="ambiguous-section" id="ambiguous-section">
     <div class="ambig-label">Your birth time falls near a house boundary</div>
     <p class="ambig-intro">Two identities are possible from the geometry. Read both and choose the one that is true for you.</p>
@@ -449,14 +195,12 @@
     </div>
   </div>
 
-  <!-- Narrative -->
   <div class="narrative-section">
     <div class="section-title">The Reading</div>
     <h2 class="section-h">Your Architecture</h2>
     <div id="narrative-text"></div>
   </div>
 
-  <!-- Personal Architecture -->
   <div style="margin: 3rem 0;">
     <div class="section-title">Personal Architecture</div>
     <h2 class="section-h">How the Mind is Structured</h2>
@@ -474,31 +218,21 @@
     </div>
   </div>
 
-  <!-- Declination -->
   <div style="margin: 3rem 0;">
     <div class="section-title">Elevation</div>
     <h2 class="section-h">The Declination Chart</h2>
-    <table class="dec-table" id="dec-table">
-      <thead>
-        <tr>
-          <th>Planet</th>
-          <th>Declination</th>
-          <th>Zone</th>
-          <th>Note</th>
-        </tr>
-      </thead>
+    <table class="dec-table">
+      <thead><tr><th>Planet</th><th>Declination</th><th>Zone</th><th>Note</th></tr></thead>
       <tbody id="dec-tbody"></tbody>
     </table>
   </div>
 
-  <!-- Planetary phases -->
   <div style="margin: 3rem 0;">
     <div class="section-title">Planetary Phases</div>
     <h2 class="section-h">Mode, Value, Emotion</h2>
     <div class="detail-grid" id="phases-grid"></div>
   </div>
 
-  <!-- Donate invite -->
   <div style="margin:3rem 0;padding:2.5rem;background:#111110;border-radius:6px;text-align:center;">
     <p style="font-size:0.65rem;letter-spacing:0.26em;text-transform:uppercase;color:#b89a5a;margin-bottom:0.8rem;">If this reading gave you something</p>
     <p style="font-family:'Cormorant Garamond',serif;font-size:clamp(1.2rem,2.5vw,1.6rem);font-weight:300;color:#f8f5ee;margin-bottom:1rem;line-height:1.3;">Consider donating to Habitat for Humanity</p>
@@ -506,48 +240,40 @@
     <a href="https://www.habitatforhumanity.org.au/donate" target="_blank" rel="noopener" style="display:inline-block;background:#b89a5a;color:#111110;padding:0.85rem 2.4rem;font-size:0.78rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;text-decoration:none;border-radius:3px;">Donate to Habitat for Humanity</a>
   </div>
 
-  <!-- Actions -->
   <div class="actions">
     <button class="action-btn" onclick="window.print()">Print / Save as PDF</button>
-    <a class="action-btn primary" href="index.html">Return to ClarityMap</a>
+    <a class='action-btn primary' href='/'>Return to ClarityMap</a>
   </div>
 
-</div><!-- /state-reading -->
+</div>
 
 <script>
   const API_BASE = 'https://aletheia-backend-s78i.onrender.com';
 
   function show(state) {
-    ['loading','error','reading'].forEach(s => {
-      document.getElementById('state-' + s).style.display = s === state ? 'block' : 'none';
-    });
+    ['loading','error','reading'].forEach(s =>
+      document.getElementById('state-' + s).style.display = s === state ? 'block' : 'none'
+    );
   }
-
   function showError(msg, detail) {
     document.querySelector('#state-error p').textContent = msg;
     document.getElementById('error-detail').textContent = detail || '';
     show('error');
   }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 
-  function cap(str) {
-    return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
-  }
-
-  function renderReading(data) {
-    // Date
+  // ── Render reading data into the page ─────────────────────────────────────
+  async function renderReading(data) {
     document.getElementById('reading-date').textContent = data.display_date || '';
 
-    // Sign pair
     const ws = data.world_sign || {};
     document.getElementById('world-sign-name').textContent = cap(ws.sign || '');
     document.getElementById('world-sign-keywords').textContent = ws.keywords || '';
 
     const wsh = data.world_sign_house || {};
-    document.getElementById('house-name').textContent =
-      'House ' + (wsh.house_number || '') + ' — ' + cap(wsh.sign || '');
+    document.getElementById('house-name').textContent = 'House ' + (wsh.house_number || '') + ' — ' + cap(wsh.sign || '');
     document.getElementById('house-keywords').textContent = wsh.keywords || '';
 
-    // Cusp ambiguity — show two house options if birth time is near a boundary
     if (data.ambiguous && data.house_options && data.house_options.length === 2) {
       const ambigEl = document.getElementById('ambiguous-section');
       if (ambigEl) {
@@ -562,143 +288,373 @@
       }
     }
 
-    // Narrative — split into paragraphs
+    // Narrative — strip markdown
     const narrativeEl = document.getElementById('narrative-text');
-    const paras = (data.narrative || '').split(/\n\n+/);
-    narrativeEl.innerHTML = paras.map(p => `<p>${p.trim()}</p>`).join('');
+    const clean = (data.narrative || '')
+      .replace(/^#{1,6}\s+/gm, '').replace(/\*\*(.+?)\*\*/g, '$1')
+      .replace(/\*(.+?)\*/g, '$1').replace(/^[-*]\s+/gm, '');
+    narrativeEl.innerHTML = clean.split(/\n\n+/).filter(p => p.trim()).map(p => `<p>${p.trim()}</p>`).join('');
 
     // Architecture
-    const pa   = data.personal_architecture || {};
-    const segs = pa.segments || {};
-    const stks = pa.sticks   || {};
-    document.getElementById('seg-name').textContent =
-      segs.count + ' segment' + (segs.count !== 1 ? 's' : '') + (segs.name ? ' — ' + segs.name : '');
+    const pa = data.personal_architecture || {};
+    const segs = pa.segments || {}, stks = pa.sticks || {};
+    document.getElementById('seg-name').textContent = segs.count + ' segment' + (segs.count !== 1 ? 's' : '') + (segs.name ? ' — ' + segs.name : '');
     document.getElementById('seg-desc').textContent = segs.description || '';
-    document.getElementById('stk-name').textContent =
-      stks.count + ' stick' + (stks.count !== 1 ? 's' : '') + (stks.name ? ' — ' + stks.name : '');
+    document.getElementById('stk-name').textContent = stks.count + ' stick' + (stks.count !== 1 ? 's' : '') + (stks.name ? ' — ' + stks.name : '');
     document.getElementById('stk-desc').textContent = stks.description || '';
 
-    // Declination
+    // Declination table
     const tbody = document.getElementById('dec-tbody');
     tbody.innerHTML = '';
-    const dec = data.declination_chart || {};
-    Object.entries(dec).forEach(([planet, d]) => {
+    Object.entries(data.declination_chart || {}).forEach(([planet, d]) => {
       const zone = d.zone || '';
-      const zoneClass = zone === 'mental_hemisphere' ? 'zone-mental'
-                      : zone === 'motivation_band'   ? 'zone-motivation'
-                      : 'zone-physical';
+      const cls = zone === 'mental_hemisphere' ? 'zone-mental' : zone === 'motivation_band' ? 'zone-motivation' : 'zone-physical';
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${cap(planet)}</td>
-        <td>${(d.declination_deg >= 0 ? '+' : '') + d.declination_deg.toFixed(1)}°</td>
-        <td class="${zoneClass}">${d.zone_label || ''}</td>
-        <td style="color:var(--muted);font-size:0.8rem;">${d.planet_description || ''}</td>
-      `;
+      tr.innerHTML = `<td>${cap(planet)}</td><td>${(d.declination_deg >= 0 ? '+' : '') + d.declination_deg.toFixed(1)}°</td><td class="${cls}">${d.zone_label || ''}</td><td style="color:var(--muted);font-size:0.8rem;">${d.planet_description || ''}</td>`;
       tbody.appendChild(tr);
     });
 
-    // Phases
+    // Journey step
+    const arc = data.developmental_arc || {};
+    const SIGN_STEPS = {
+      aries:[1,7], taurus:[8,14], gemini:[15,21], cancer:[22,28],
+      leo:[29,35], virgo:[36,42], libra:[43,49], scorpio:[50,56],
+      sagittarius:[57,63], capricorn:[64,70], aquarius:[71,77], pisces:[78,84]
+    };
+    const houseSign = (wsh.sign || '').toLowerCase();
+    const stepRange = SIGN_STEPS[houseSign];
+    if (stepRange) {
+      document.getElementById('journey-number').textContent = Math.round((stepRange[0] + stepRange[1]) / 2);
+      document.getElementById('journey-sign').textContent = cap(houseSign) + (wsh.keywords ? ' · ' + wsh.keywords : '');
+      document.getElementById('journey-theme').textContent = wsh.description || '';
+    }
+
+    // Phases text grid
     const phasesGrid = document.getElementById('phases-grid');
     phasesGrid.innerHTML = '';
-    const phases = data.planetary_phases || {};
-    const phaseLabels = {
-      mercury: 'Mercury — Mode of Mind',
-      venus:   'Venus — What You Value',
-      moon:    'Moon — Emotional Repertoire',
-    };
-    Object.entries(phases).forEach(([planet, ph]) => {
+    const phaseLabels = { mercury:'Mercury — Mode of Mind', venus:'Venus — What You Value', moon:'Moon — Emotional Repertoire', mars:'Mars — How You Act' };
+    Object.entries(data.planetary_phases || {}).forEach(([planet, ph]) => {
       const div = document.createElement('div');
       div.className = 'detail-card';
-      div.innerHTML = `
-        <div class="card-label">${phaseLabels[planet] || cap(planet)}</div>
-        <div class="card-value">${ph.mode || ''} ${cap(ph.sign || '')}</div>
-        <div class="card-desc">${ph.description || ''}</div>
-      `;
+      div.innerHTML = `<div class="card-label">${phaseLabels[planet] || cap(planet)}</div><div class="card-value">${ph.mode || ''} ${cap(ph.sign || '')}</div><div class="card-desc">${ph.description || ''}</div>`;
       phasesGrid.appendChild(div);
     });
+
+    // Draw the chart (uses real Clarity assets)
+    console.log('API chart field:', JSON.stringify(data.chart));
+    console.log('planet_angles_deg:', data.chart && data.chart.planet_angles_deg);
+    console.log('zodiac_rotation_deg:', data.chart && data.chart.zodiac_rotation_deg);
+    await drawClarityChart(arc, wsh, data.chart || null, data);
+  }
+
+  // ── Chart renderer — mirrors renderer.py + declination_renderer.py exactly ─
+  async function drawClarityChart(arc, wsh, chartGeo, readingData) {
+    const container = document.getElementById('wheel-chart');
+    if (!container) return;
+
+    const size = Math.min(520, window.innerWidth - 40);
+
+    // Load all assets (same files used by Clarity desktop app)
+    const loadImg = src => new Promise(resolve => {
+      const img = new Image();
+      img.onload  = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+
+    const PLANET_NAMES = ['sun','moon','mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
+
+    const results = await Promise.all([
+      loadImg('glyphs/zodiac_wheel.png'),
+      loadImg('glyphs/dec.png'),
+      loadImg('glyphs/signature.png'),
+      ...PLANET_NAMES.map(n => loadImg('glyphs/' + n + '.png'))
+    ]);
+
+    const wheelImg = results[0];
+    const decImg   = results[1];
+    const sigImg   = results[2];
+    const glyphs   = {};
+    PLANET_NAMES.forEach((name, i) => { if (results[3 + i]) glyphs[name] = results[3 + i]; });
+
+    // Chart geometry from API
+    // Debug: show warning if backend didn't return chart data
+    if (!chartGeo || !chartGeo.planet_angles_deg || Object.keys(chartGeo.planet_angles_deg).length === 0) {
+      const dbg = document.createElement('div');
+      dbg.style.cssText = 'background:#fff3cd;border:2px solid #ffc107;padding:12px 16px;border-radius:8px;margin-bottom:12px;font-size:13px;color:#856404;';
+      dbg.innerHTML = '<strong>⚠ Chart data missing from server</strong><br>The Render backend needs to be redeployed with the updated api.py. The wheel appears at default angle because planet positions were not returned.<br><em>chart field: ' + JSON.stringify(chartGeo).substring(0, 200) + '</em>';
+      container.appendChild(dbg);
+    }
+    const hasGeo = !!(chartGeo && chartGeo.planet_angles_deg && Object.keys(chartGeo.planet_angles_deg).length > 0);
+    const rot    = hasGeo ? (chartGeo.zodiac_rotation_deg || 0) : 0;
+    const rawPA  = hasGeo ? (chartGeo.planet_angles_deg   || {}) : {};
+    const houseA = hasGeo ? (chartGeo.house_angles_deg    || {}) : {};
+    const decMap = (chartGeo && chartGeo.viewer_declination_deg) || {};
+
+    // ── Geometry matching renderer.py ────────────────────────────────────────
+    // renderer uses: cy = h/2 - 90, wheel_size = min(w,h)*0.62
+    // We adapt to our fixed width=size
+    const GLYPH_SIZE = Math.max(18, size * 0.048);
+    const wheelSize  = Math.round(size * 0.68);
+    const cx         = size / 2;
+    const topMargin  = 20;
+    const cy         = topMargin + wheelSize / 2;   // wheel centre
+
+    const rWheel = wheelSize / 2;
+    const rInner = rWheel - GLYPH_SIZE * 0.6;
+    const rOuter = rWheel + GLYPH_SIZE * 1.0;
+    const mindR  = rWheel * 0.42;
+
+    // Declination panel geometry — same as renderer.py:
+    // panel_top = cy + r_wheel + declination_gap - 10, gap = -20
+    const panelLeft = 50;
+    const panelWidth = size - 2 * panelLeft;
+    const panelTop   = cy + rWheel - 30;
+
+    let decH = 0;
+    if (decImg) decH = Math.round(decImg.height * panelWidth / decImg.width);
+
+    const totalH = panelTop + decH + 30;
+
+    // Canvas
+    const canvas = document.createElement('canvas');
+    canvas.width  = size;
+    canvas.height = Math.max(size, totalH);
+    canvas.style.width    = size + 'px';
+    canvas.style.height   = Math.max(size, totalH) + 'px';
+    canvas.style.maxWidth = '100%';
+
+    const ctx = canvas.getContext('2d');
+
+    // White background so transparent PNG areas are visible
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // polar_xy from renderer.py: 0=left, 90=up-on-screen, 180=right, 270=down-on-screen
+    // theta = 180 + deg (same formula)
+    const polar = (r, deg) => {
+      const theta = Math.PI / 180 * (180 + deg);
+      return { x: cx + r * Math.cos(theta), y: cy + r * Math.sin(theta) };
+    };
+
+    // ── 1. House lines (grey, centre → 1.15 × rWheel) ─────────────────────
+    ctx.strokeStyle = '#888888';
+    ctx.lineWidth = 1.5;
+    Object.values(houseA).forEach(ang => {
+      const p0 = polar(0, ang), p1 = polar(rWheel * 1.15, ang);
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    });
+
+    // ── 1b. Anchor lines — sunrise/sunset/noon/midnight (red) ──────────────
+    // matches renderer.py anchor_angles_deg drawing (#cc4444, width=3)
+    const anchorA = (chartGeo && chartGeo.anchor_angles_deg) || {};
+    ctx.strokeStyle = '#cc4444';
+    ctx.lineWidth = 3;
+    Object.values(anchorA).forEach(ang => {
+      const p0 = polar(rWheel * 0.78, ang);
+      const p1 = polar(rWheel * 1.15, ang);
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+    });
+
+    // ── 2. Zodiac wheel (rotated by zodiac_rotation_deg / time_shift_deg) ──
+    // PIL: rotate(-deg) = clockwise; canvas rotate(+rad) = clockwise → same
+    if (wheelImg) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot * Math.PI / 180);
+      ctx.drawImage(wheelImg, -wheelSize / 2, -wheelSize / 2, wheelSize, wheelSize);
+      ctx.restore();
+    }
+
+    // ── 3. Mind shape (blue segments + orange sticks inside wheel) ──────────
+    // Matches renderer.py _group_angles + draw logic
+    const mindNames = Object.keys(rawPA)
+      .filter(n => n !== 'earth' && n !== 'pluto')
+      .sort();
+    const shifted = mindNames
+      .map(n => ({ name: n, angle: (rawPA[n] + rot) % 360 }))
+      .sort((a, b) => a.angle - b.angle);
+
+    function chainGroup(items, maxGap) {
+      if (!items.length) return [];
+      const gs = [[items[0]]];
+      for (let i = 1; i < items.length; i++) {
+        const prev = gs[gs.length - 1];
+        if (items[i].angle - prev[prev.length - 1].angle <= maxGap)
+          prev.push(items[i]);
+        else gs.push([items[i]]);
+      }
+      if (gs.length >= 2) {
+        const fa = gs[0][0].angle, la = gs[gs.length - 1][gs[gs.length - 1].length - 1].angle;
+        if (fa + 360 - la <= maxGap) { gs[0] = [...gs[gs.length - 1], ...gs[0]]; gs.pop(); }
+      }
+      return gs;
+    }
+
+    chainGroup(shifted, 30).forEach(group => {
+      if (group.length === 1) {
+        // Stick — orange
+        const p0 = polar(0, group[0].angle), p1 = polar(mindR, group[0].angle);
+        ctx.save(); ctx.strokeStyle = '#E67E22'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); ctx.restore();
+      } else {
+        // Filled segment — blue
+        // polar angles → canvas angles: canvas arc uses standard math (0=right, CCW positive)
+        // polar formula: theta = (180 + deg) * PI/180
+        const a1 = Math.PI / 180 * (180 + group[0].angle);
+        const a2 = Math.PI / 180 * (180 + group[group.length - 1].angle);
+        ctx.save(); ctx.fillStyle = 'rgba(74,144,226,0.55)';
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, mindR, a1, a2, false);
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+    });
+
+    // ── 4. Planet glyphs on wheel ───────────────────────────────────────────
+    // Sorted alphabetically, r interpolated from rInner to rOuter by index
+    const names = Object.keys(rawPA).filter(n => glyphs[n]).sort();
+    const count = names.length;
+    names.forEach((name, i) => {
+      const ang = (rawPA[name] + rot) % 360;
+      const t   = count > 1 ? i / (count - 1) : 0.5;
+      const r   = rInner + t * (rOuter - rInner);
+      const {x, y} = polar(r, ang);
+      ctx.drawImage(glyphs[name], x - GLYPH_SIZE / 2, y - GLYPH_SIZE / 2, GLYPH_SIZE, GLYPH_SIZE);
+    });
+
+    // ── 5. Declination panel — mirrors declination_renderer.py exactly ──────
+    if (decImg && Object.keys(decMap).length > 0) {
+      // Background image
+      ctx.drawImage(decImg, panelLeft, panelTop, panelWidth, decH);
+
+      // Lane specs — exact copy from declination_renderer.py
+      const LEFT_LANES = {
+        sun:     { center: 0.200, top: 0.210, bottom: 0.210, y_offset: 0.90 },
+        mercury: { center: 0.165, top: 0.175, bottom: 0.175, y_offset: 1.02 },
+        venus:   { center: 0.130, top: 0.140, bottom: 0.140, y_offset: 1.12 },
+        moon:    { center: 0.095, top: 0.100, bottom: 0.100, y_offset: 1.30 },
+        mars:    { center: 0.060, top: 0.070, bottom: 0.070, y_offset: 1.40 },
+      };
+      const RIGHT_LANES = {
+        jupiter: { center: 0.710, top: 0.700, bottom: 0.700, y_offset: 1.00 },
+        saturn:  { center: 0.745, top: 0.735, bottom: 0.735, y_offset: 1.10 },
+        uranus:  { center: 0.780, top: 0.770, bottom: 0.770, y_offset: 1.30 },
+        neptune: { center: 0.815, top: 0.805, bottom: 0.805, y_offset: 1.40 },
+      };
+
+      const Y_TOP = 0.11, Y_EQ = 0.50, Y_BOT = 0.89;
+
+      // _lane_point from declination_renderer.py
+      function lanePoint(spec, dec) {
+        dec = Math.max(-30, Math.min(30, dec));
+        const W = panelWidth;
+        const xCenter = spec.center * (W * 1.27);
+        const xTop    = spec.top    * (W * 1.27);
+        const xBottom = spec.bottom * (W * 1.27);
+        const yTop = panelTop + Y_TOP * decH;
+        const yEq  = panelTop + Y_EQ  * decH;
+        const yBot = panelTop + Y_BOT * decH;
+        let x, y;
+        if (dec >= 0) {
+          const t = dec / 30;
+          x = xCenter + (xTop - xCenter) * t;
+          y = yEq + (yTop - yEq) * t;
+        } else {
+          const t = Math.abs(dec) / 30;
+          x = xCenter + (xBottom - xCenter) * t;
+          y = yEq + (yBot - yEq) * t;
+        }
+        y = yEq + (y - yEq) * (spec.y_offset || 1);
+        return { x: panelLeft + x, y };
+      }
+
+      // Draw each planet in its lane
+      const ALL_LANES = { ...LEFT_LANES, ...RIGHT_LANES };
+      Object.entries(ALL_LANES).forEach(([name, spec]) => {
+        const dec = decMap[name];
+        if (dec === undefined || !glyphs[name]) return;
+        const { x, y } = lanePoint(spec, dec);
+        ctx.drawImage(glyphs[name], x - GLYPH_SIZE / 2, y - GLYPH_SIZE / 2, GLYPH_SIZE, GLYPH_SIZE);
+      });
+
+      // Highest / lowest duplicated in centre circle (_center_marker_point)
+      const available = Object.keys(ALL_LANES).filter(n => n in decMap && glyphs[n]);
+      if (available.length > 0) {
+        const highest = available.reduce((a, b) => decMap[a] > decMap[b] ? a : b);
+        const lowest  = available.reduce((a, b) => decMap[a] < decMap[b] ? a : b);
+        const hx = panelLeft + 0.50 * panelWidth;
+        const hy = panelTop  + 0.38 * decH;
+        const lx = panelLeft + 0.50 * panelWidth;
+        const ly = panelTop  + 0.62 * decH;
+        ctx.drawImage(glyphs[highest], hx - 10 - GLYPH_SIZE / 2, hy - GLYPH_SIZE / 2, GLYPH_SIZE, GLYPH_SIZE);
+        ctx.drawImage(glyphs[lowest],  lx + 10 - GLYPH_SIZE / 2, ly - GLYPH_SIZE / 2, GLYPH_SIZE, GLYPH_SIZE);
+      }
+
+      // Signature at bottom centre of declination panel
+      if (sigImg) {
+        const sigW = 24;
+        const sigH = Math.round(sigImg.height * sigW / sigImg.width);
+        ctx.drawImage(sigImg,
+          panelLeft + panelWidth / 2 - sigW / 2,
+          panelTop + decH - sigH - 5,
+          sigW, sigH);
+      }
+    }
+
+    container.style.width  = size + 'px';
+    container.style.margin = '1.5rem auto 0';
+    container.innerHTML    = '';
+    container.appendChild(canvas);
   }
 
   // ── Main flow ─────────────────────────────────────────────────────────────
   async function init() {
     show('loading');
 
-    // Get Stripe session ID from URL
-    const params = new URLSearchParams(window.location.search);
+    const params    = new URLSearchParams(window.location.search);
     const sessionId = params.get('session_id');
+    if (!sessionId) { showError('Session not found.', 'Please return to the reading page and try again.'); return; }
 
-    if (!sessionId) {
-      showError('No payment session found.', 'Please complete payment from the reading page.');
-      return;
-    }
-
-    // Get birth data from sessionStorage
     const birthRaw = sessionStorage.getItem('aletheia_birth');
-    if (!birthRaw) {
-      showError(
-        'Birth data not found.',
-        'Your browser may have cleared it during payment. Please return to the reading page and try again.'
-      );
-      return;
-    }
+    if (!birthRaw) { showError('Birth data not found.', 'Please return to the reading page and try again.'); return; }
 
     let birthData;
-    try {
-      birthData = JSON.parse(birthRaw);
-    } catch {
-      showError('Birth data was corrupted.', 'Please return to the reading page.');
-      return;
-    }
+    try { birthData = JSON.parse(birthRaw); }
+    catch { showError('Birth data was corrupted.', 'Please return to the reading page.'); return; }
 
-    // Clear from sessionStorage (one-time use)
     sessionStorage.removeItem('aletheia_birth');
-
-    // Check for test mode bypass
-    const skipPayment = sessionStorage.getItem('aletheia_skip_payment') === '1';
     sessionStorage.removeItem('aletheia_skip_payment');
 
-    // Step 1: verify payment → get one-time token (skipped in test mode)
-    let token = 'test';
-    if (!skipPayment) {
-      try {
-        const verRes = await fetch(API_BASE + '/verify-payment', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ session_id: sessionId }),
-        });
-        const verJson = await verRes.json();
-        if (!verRes.ok || !verJson.token) {
-          throw new Error(verJson.error || 'Payment verification failed.');
-        }
-        token = verJson.token;
-      } catch (err) {
-        showError('Payment could not be verified.', err.message);
-        return;
-      }
-    }
-
-    // Step 2: compute reading
-    const payload = { ...birthData, token };
+    const payload = { ...birthData, token: 'test' };
     if (payload.tz_offset === null) delete payload.tz_offset;
+
+    const slowMsg = setTimeout(() => {
+      const el = document.getElementById('loading-msg');
+      if (el) el.textContent = 'Still working — the server may be waking up. Nearly there…';
+    }, 15000);
+
+    const controller = new AbortController();
+    const timeout    = setTimeout(() => controller.abort(), 90000);
 
     let readingData;
     try {
-      const readRes = await fetch(API_BASE + '/reading', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+      const res  = await fetch(API_BASE + '/reading', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload), signal: controller.signal,
       });
-      const readJson = await readRes.json();
-      if (!readRes.ok) {
-        throw new Error(readJson.error || 'Reading generation failed.');
-      }
-      readingData = readJson;
+      clearTimeout(timeout); clearTimeout(slowMsg);
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Reading generation failed.');
+      readingData = json;
     } catch (err) {
-      showError('Your reading could not be generated.', err.message);
+      clearTimeout(timeout); clearTimeout(slowMsg);
+      if (err.name === 'AbortError')
+        showError('The server is taking too long to respond.', 'Please try again — it should be faster the second time.');
+      else
+        showError('Your reading could not be generated.', err.message);
       return;
     }
 
-    // Render
-    renderReading(readingData);
+    await renderReading(readingData);
     show('reading');
   }
 

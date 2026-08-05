@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aletheia — Journey Distance</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #2a2a3a;
+    --accent: #c8a96e;
+    --accent2: #7a9cbf;
+    --text: #e8e4dc;
+    --muted: #6a6a7a;
+    --wheel-bg: #0e0e18;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Georgia', serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+
+  h1 {
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+    font-weight: normal;
+  }
+
+  .subtitle {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 1.5rem;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem 0.7rem;
+    font-size: 0.9rem;
+    font-family: 'Courier New', monospace;
+    border-radius: 2px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus { border-color: var(--accent); }
+
+  .hint {
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  button {
+    width: 100%;
+    padding: 0.8rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Georgia', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s, color 0.2s;
+    margin-top: 0.5rem;
+  }
+
+  button:hover { background: var(--accent); color: var(--bg); }
+
+  .result {
+    display: none;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .result.visible { display: block; }
+
+  .result-main {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .journey-years {
+    font-size: 3rem;
+    color: var(--accent);
+    font-family: 'Georgia', serif;
+    line-height: 1;
+  }
+
+  .journey-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .journey-detail {
+    font-size: 0.85rem;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+
+  .journey-detail span { color: var(--accent2); }
+
+  /* Wheel */
+  .wheel-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  canvas { display: block; }
+
+  .debug {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem;
+    margin-top: 1rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .debug .dval { color: var(--accent2); }
+
+  .error {
+    color: #c06060;
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+    display: none;
+  }
+  .error.visible { display: block; }
+</style>
+</head>
+<body>
+
+<h1>Aletheia</h1>
+<div class="subtitle">Journey Distance</div>
+
+<div class="card">
+  <div class="field-row">
+    <div class="field">
+      <label>Date of Birth</label>
+      <input type="date" id="dob" value="1957-07-19">
+    </div>
+    <div class="field">
+      <label>Time of Birth</label>
+      <input type="time" id="tob" value="03:00">
+      <div class="hint">Local time</div>
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label>Longitude</label>
+      <input type="number" id="lon" value="172.5" step="0.01" min="-180" max="180">
+      <div class="hint">East positive, West negative</div>
+    </div>
+    <div class="field">
+      <label>UTC Offset (hours)</label>
+      <input type="number" id="utc" value="12" step="0.5" min="-12" max="14">
+      <div class="hint">e.g. AEST = 10, NZ = 12</div>
+    </div>
+  </div>
+  <div class="error" id="err">Please fill all fields correctly.</div>
+  <button onclick="calculate()">Calculate Journey</button>
+</div>
+
+<div class="result" id="result">
+  <div class="result-main">
+    <div class="journey-years" id="out-years">—</div>
+    <div class="journey-label">years into the journey</div>
+    <div class="journey-detail">House <span id="out-house">—</span> — <span id="out-sign">—</span></div>
+    <div class="journey-detail">World Sign at <span id="out-wsdeg">—</span></div>
+    <div class="journey-detail">LST <span id="out-lst">—</span></div>
+  </div>
+  <div class="wheel-wrap">
+    <canvas id="wheel" width="380" height="380"></canvas>
+  </div>
+  <div class="debug" id="debug"></div>
+</div>
+
+<script>
+const SIGNS = [
+  'Aries','Taurus','Gemini','Cancer','Leo','Virgo',
+  'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'
+];
+
+const SIGN_GLYPHS = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+
+// Journey phase names for each house
+const HOUSE_NAMES = [
+  'Aries — Awakening',
+  'Taurus — Grounding',
+  'Gemini — Learning',
+  'Cancer — Belonging',
+  'Leo — Creating',
+  'Virgo — Refining',
+  'Libra — Relating',
+  'Scorpio — Transforming',
+  'Sagittarius — Seeking',
+  'Capricorn — Building',
+  'Aquarius — Connecting',
+  'Pisces — Completing'
+];
+
+function julianDay(year, month, day, hourUT) {
+  // Standard Julian Day calculation
+  if (month <= 2) { year -= 1; month += 12; }
+  const A = Math.floor(year / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (year + 4716)) +
+         Math.floor(30.6001 * (month + 1)) +
+         day + hourUT / 24 + B - 1524.5;
+}
+
+function greenwichSiderealTime(jd) {
+  // GST in degrees (IAU formula)
+  const T = (jd - 2451545.0) / 36525.0;
+  let theta = 280.46061837
+    + 360.98564736629 * (jd - 2451545.0)
+    + 0.000387933 * T * T
+    - (T * T * T) / 38710000;
+  return ((theta % 360) + 360) % 360;
+}
+
+function localSiderealTime(jd, longitude) {
+  const gst = greenwichSiderealTime(jd);
+  return ((gst + longitude) % 360 + 360) % 360;
+}
+
+// LST gives the RA on the meridian.
+// For the ecliptic degree on the meridian (RAMC → ecliptic):
+// We use a simplified approach: the ecliptic degree overhead is approximately
+// the sidereal longitude, which for our purposes (equal house, tropical)
+// is the MC degree. We use the obliquity to convert RAMC to MC.
+function ramcToMC(ramc, obliquity) {
+  // MC = arctan(tan(RAMC) / cos(obliquity))
+  const ramcRad = ramc * Math.PI / 180;
+  const oblRad = obliquity * Math.PI / 180;
+  let mc = Math.atan2(Math.sin(ramcRad), Math.cos(ramcRad) * Math.cos(oblRad)) * 180 / Math.PI;
+  return ((mc % 360) + 360) % 360;
+}
+
+function obliquity(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  return 23.439291111 - 0.013004167 * T - 0.000000164 * T * T + 0.000000504 * T * T * T;
+}
+
+function worldSignDegree(lst, longitude, jd) {
+  // World sign: birth longitude placed on the wheel.
+  // The wheel is anchored by LST (sidereal local time = RA on meridian).
+  // Longitude east of Greenwich maps to a position on the ecliptic.
+  // The ecliptic degree of the MC is our reference point (top of wheel).
+  // World sign position = MC + (birth longitude / 360 * 360) adjusted to wheel.
+  // 
+  // More precisely: the world sign is the ecliptic degree that corresponds
+  // to the birth longitude projected onto the wheel at that moment.
+  // Birth longitude in degrees East = fraction of 360.
+  // The wheel has rotated by LST from Aries 0°.
+  // World sign = (LST + longitude_offset) mod 360
+  // where longitude_offset maps geographic longitude to ecliptic position.
+  //
+  // Geographic longitude 0° (Greenwich) = 0° reference
+  // 360° of longitude = 360° of wheel
+  // So world sign ecliptic degree = (MC_degree + birth_longitude) mod 360
+  // But we need to anchor: at longitude 0, world sign = MC degree.
+
+  const obl = obliquity(jd);
+  const mc = ramcToMC(lst, obl);
+  // World sign = position of birth longitude on the wheel
+  // The wheel at this moment has Aries at a specific position.
+  // LST=0 → Aries on meridian. LST gives us how far the wheel has turned.
+  // Birth longitude shifts where on that wheel the person's "home" falls.
+  // Simple: world sign = LST (which IS the RA/ecliptic degree of meridian, i.e. the MC)
+  // But we want the geographic longitude to select a POINT on the wheel.
+  // The full wheel passes overhead once per day.
+  // At LST, the degree overhead = MC.
+  // Birth longitude selects which part of the sky is "above" that location.
+  // Since LST already incorporates longitude, LST itself IS the world sign anchor.
+  // World sign = MC degree (the ecliptic point culminating at birth moment/location).
+  return ((mc % 360) + 360) % 360;
+}
+
+function calculate() {
+  const dobEl = document.getElementById('dob');
+  const tobEl = document.getElementById('tob');
+  const lonEl = document.getElementById('lon');
+  const utcEl = document.getElementById('utc');
+  const err = document.getElementById('err');
+
+  err.classList.remove('visible');
+
+  const dob = dobEl.value;
+  const tob = tobEl.value;
+  const lon = parseFloat(lonEl.value);
+  const utcOffset = parseFloat(utcEl.value);
+
+  if (!dob || !tob || isNaN(lon) || isNaN(utcOffset)) {
+    err.classList.add('visible');
+    return;
+  }
+
+  const [year, month, day] = dob.split('-').map(Number);
+  const [hour, minute] = tob.split(':').map(Number);
+
+  // Convert local time to UT
+  const localHour = hour + minute / 60;
+  const utHour = localHour - utcOffset;
+
+  // Adjust date if UT crosses midnight
+  let utDay = day, utMonth = month, utYear = year;
+  let utH = utHour;
+  if (utH < 0) { utH += 24; utDay -= 1; }
+  if (utH >= 24) { utH -= 24; utDay += 1; }
+
+  const jd = julianDay(utYear, utMonth, utDay, utH);
+  const lst = localSiderealTime(jd, lon);
+  const obl = obliquity(jd);
+  const mc = ramcToMC(lst, obl);
+
+  // World sign degree on the fixed tropical zodiac wheel
+  const wsDeg = ((mc % 360) + 360) % 360;
+
+  // House = which sign (1=Aries ... 12=Pisces)
+  const houseIndex = Math.floor(wsDeg / 30); // 0-based
+  const house = houseIndex + 1;
+  const degInHouse = wsDeg - houseIndex * 30;
+
+  // Journey distance: house base + fractional position within house
+  const journeyYears = (houseIndex * 7) + (degInHouse / 30) * 7;
+
+  const wholeYears = Math.floor(journeyYears);
+  const fracYear = journeyYears - wholeYears;
+  const months = Math.floor(fracYear * 12);
+  const days = Math.floor((fracYear * 12 - months) * 30.44);
+
+  // Display
+  document.getElementById('out-years').textContent = journeyYears.toFixed(2);
+  document.getElementById('out-house').textContent = `${house} — ${HOUSE_NAMES[houseIndex]}`;
+  document.getElementById('out-sign').textContent = '';
+  document.getElementById('out-wsdeg').textContent = `${degInHouse.toFixed(2)}° ${SIGNS[houseIndex]}`;
+  document.getElementById('out-lst').textContent = `${lst.toFixed(4)}°`;
+
+  // Debug
+  document.getElementById('debug').innerHTML = `
+    <div>JD &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="dval">${jd.toFixed(4)}</span></div>
+    <div>UT hour &nbsp;&nbsp; <span class="dval">${utH.toFixed(4)}</span></div>
+    <div>GST &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="dval">${greenwichSiderealTime(jd).toFixed(4)}°</span></div>
+    <div>LST &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="dval">${lst.toFixed(4)}°</span></div>
+    <div>Obliquity &nbsp; <span class="dval">${obl.toFixed(4)}°</span></div>
+    <div>MC (RAMC→ecl) <span class="dval">${mc.toFixed(4)}°</span></div>
+    <div>World Sign &nbsp; <span class="dval">${degInHouse.toFixed(4)}° ${SIGNS[houseIndex]}</span></div>
+    <div>House &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="dval">${house}</span></div>
+    <div>Journey &nbsp;&nbsp;&nbsp; <span class="dval">${journeyYears.toFixed(4)} yrs (${wholeYears}y ${months}m ${days}d)</span></div>
+  `;
+
+  drawWheel(wsDeg, houseIndex);
+
+  document.getElementById('result').classList.add('visible');
+}
+
+function drawWheel(wsDeg, houseIndex) {
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const cx = 190, cy = 190, R = 160, rInner = 100;
+
+  ctx.clearRect(0, 0, 380, 380);
+
+  // Background
+  ctx.fillStyle = '#0e0e18';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R + 10, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Draw 12 house segments
+  // Aries (house 1) starts at the left (9 o'clock = 180°)
+  // Houses go anticlockwise
+  // In canvas: angles go clockwise. To draw anticlockwise houses:
+  // House 1 (Aries) starts at 9 o'clock (left = π radians in canvas)
+  // Each house = 30° = π/6 radians, going anticlockwise (negative direction in canvas)
+
+  const startAngle = Math.PI; // 9 o'clock for Aries start
+  const houseAngle = Math.PI / 6; // 30 degrees per house
+
+  for (let i = 0; i < 12; i++) {
+    // Anticlockwise: angle decreases
+    const a1 = startAngle - i * houseAngle;
+    const a2 = startAngle - (i + 1) * houseAngle;
+
+    // Segment
+    const isActive = i === houseIndex;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, a1, a2, true); // true = anticlockwise in canvas
+    ctx.closePath();
+    ctx.fillStyle = isActive ? 'rgba(200,169,110,0.12)' : 'rgba(255,255,255,0.02)';
+    ctx.fill();
+    ctx.strokeStyle = isActive ? '#c8a96e' : '#2a2a3a';
+    ctx.lineWidth = isActive ? 1.5 : 0.5;
+    ctx.stroke();
+
+    // Sign glyph
+    const midAngle = a1 - houseAngle / 2;
+    const gR = (R + rInner) / 2;
+    const gx = cx + gR * Math.cos(midAngle);
+    const gy = cy + gR * Math.sin(midAngle);
+    ctx.fillStyle = isActive ? '#c8a96e' : '#4a4a5a';
+    ctx.font = `${isActive ? 'bold ' : ''}14px Georgia`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(SIGN_GLYPHS[i], gx, gy);
+
+    // House number
+    const nR = rInner - 15;
+    const nx = cx + nR * Math.cos(midAngle);
+    const ny = cy + nR * Math.sin(midAngle);
+    ctx.fillStyle = isActive ? '#c8a96e' : '#3a3a4a';
+    ctx.font = '10px Georgia';
+    ctx.fillText(i + 1, nx, ny);
+  }
+
+  // Inner circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
+  ctx.strokeStyle = '#2a2a3a';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Outer circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.strokeStyle = '#3a3a4a';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // World sign marker
+  // wsDeg is ecliptic degree (0=Aries). Map to canvas angle.
+  // Aries 0° is at 9 o'clock (startAngle = π), going anticlockwise.
+  const wsAngle = startAngle - (wsDeg / 360) * 2 * Math.PI;
+  const mx1 = cx + rInner * Math.cos(wsAngle);
+  const my1 = cy + rInner * Math.sin(wsAngle);
+  const mx2 = cx + R * Math.cos(wsAngle);
+  const my2 = cy + R * Math.sin(wsAngle);
+
+  ctx.beginPath();
+  ctx.moveTo(mx1, my1);
+  ctx.lineTo(mx2, my2);
+  ctx.strokeStyle = '#c8a96e';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Dot at world sign
+  const dotR = (R + rInner) / 2;
+  const dx = cx + dotR * Math.cos(wsAngle);
+  const dy = cy + dotR * Math.sin(wsAngle);
+  ctx.beginPath();
+  ctx.arc(dx, dy, 5, 0, Math.PI * 2);
+  ctx.fillStyle = '#c8a96e';
+  ctx.fill();
+
+  // Centre label
+  ctx.fillStyle = '#6a6a7a';
+  ctx.font = '10px Georgia';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('JOURNEY', cx, cy - 8);
+  ctx.fillStyle = '#c8a96e';
+  ctx.font = 'bold 13px Georgia';
+  ctx.fillText(`H${houseIndex + 1}`, cx, cy + 8);
+
+  // Sunrise marker (left = house 1 cusp)
+  ctx.fillStyle = '#4a6a4a';
+  ctx.font = '9px Georgia';
+  ctx.textAlign = 'left';
+  ctx.fillText('☀ rise', cx - R - 2, cy - 8);
+}
+
+// Auto-calculate on load for demo
+window.onload = () => calculate();
+</script>
+</body>
+</html>

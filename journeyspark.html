@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aletheia — Journey & Spark</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #2a2a3a;
+    --accent: #c8a96e;
+    --accent2: #7a9cbf;
+    --fem: #c87a9c;
+    --masc: #7aafc8;
+    --text: #e8e4dc;
+    --muted: #6a6a7a;
+    --spark-strong: #c8a96e;
+    --spark-light: #7a9cbf;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Georgia', serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  h1 {
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+    font-weight: normal;
+  }
+
+  .subtitle {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .person-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.2rem;
+    width: 100%;
+    max-width: 440px;
+    margin-bottom: 1rem;
+  }
+
+  .person-card.feminine { border-top: 2px solid var(--fem); }
+  .person-card.masculine { border-top: 2px solid var(--masc); }
+
+  .person-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .feminine .person-label { color: var(--fem); }
+  .masculine .person-label { color: var(--masc); }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  label {
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.45rem 0.6rem;
+    font-size: 0.85rem;
+    font-family: 'Courier New', monospace;
+    border-radius: 2px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .feminine input:focus { border-color: var(--fem); }
+  .masculine input:focus { border-color: var(--masc); }
+
+  .hint {
+    font-size: 0.6rem;
+    color: var(--muted);
+  }
+
+  /* Journey mini result inside each card */
+  .journey-mini {
+    display: none;
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    line-height: 1.8;
+  }
+
+  .journey-mini.visible { display: block; }
+
+  .journey-mini .jval { font-family: 'Courier New', monospace; }
+  .feminine .journey-mini .jval { color: var(--fem); }
+  .masculine .journey-mini .jval { color: var(--masc); }
+
+  button {
+    width: 100%;
+    max-width: 440px;
+    padding: 0.8rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Georgia', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s, color 0.2s;
+    margin-bottom: 1.5rem;
+  }
+
+  button:hover { background: var(--accent); color: var(--bg); }
+
+  /* Spark result */
+  .spark-result {
+    display: none;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .spark-result.visible { display: block; }
+
+  .spark-box {
+    border-radius: 4px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .spark-box.none {
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .spark-box.light {
+    background: rgba(122,156,191,0.08);
+    border: 1px solid var(--spark-light);
+  }
+
+  .spark-box.strong {
+    background: rgba(200,169,110,0.10);
+    border: 1px solid var(--spark-strong);
+  }
+
+  .spark-title {
+    font-size: 1.3rem;
+    margin-bottom: 0.3rem;
+    letter-spacing: 0.1em;
+  }
+
+  .spark-box.none .spark-title { color: var(--muted); }
+  .spark-box.light .spark-title { color: var(--spark-light); }
+  .spark-box.strong .spark-title { color: var(--spark-strong); }
+
+  .spark-sub {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .spark-detail {
+    font-size: 0.82rem;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+    line-height: 1.6;
+  }
+
+  .spark-detail .hi { color: var(--accent); }
+  .spark-detail .fem { color: var(--fem); }
+  .spark-detail .masc { color: var(--masc); }
+
+  .dominant-bar {
+    margin-top: 1rem;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    position: relative;
+    overflow: visible;
+  }
+
+  .dominant-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+  }
+
+  /* Wheel */
+  .wheel-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.8rem;
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
+  canvas { display: block; }
+
+  .debug {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .debug .dval { color: var(--accent2); }
+
+  .error {
+    color: #c06060;
+    font-size: 0.75rem;
+    margin-top: 0.5rem;
+    display: none;
+  }
+  .error.visible { display: block; }
+</style>
+</head>
+<body>
+
+<h1>Aletheia</h1>
+<div class="subtitle">Journey · Spark</div>
+
+<!-- FEMININE -->
+<div class="person-card feminine">
+  <div class="person-label">♀ Feminine</div>
+  <div class="field-row">
+    <div class="field">
+      <label>Date of Birth</label>
+      <input type="date" id="f-dob">
+    </div>
+    <div class="field">
+      <label>Time of Birth</label>
+      <input type="time" id="f-tob">
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label>Longitude</label>
+      <input type="number" id="f-lon" step="0.01" min="-180" max="180" placeholder="e.g. 172.5">
+      <div class="hint">East +, West −</div>
+    </div>
+    <div class="field">
+      <label>UTC Offset</label>
+      <input type="number" id="f-utc" step="0.5" min="-12" max="14" placeholder="e.g. 12">
+    </div>
+  </div>
+  <div class="journey-mini" id="f-mini">
+    Journey: <span class="jval" id="f-jval">—</span> yrs &nbsp;·&nbsp;
+    House <span class="jval" id="f-house">—</span> &nbsp;·&nbsp;
+    <span class="jval" id="f-ws">—</span>
+  </div>
+</div>
+
+<!-- MASCULINE -->
+<div class="person-card masculine">
+  <div class="person-label">♂ Masculine</div>
+  <div class="field-row">
+    <div class="field">
+      <label>Date of Birth</label>
+      <input type="date" id="m-dob">
+    </div>
+    <div class="field">
+      <label>Time of Birth</label>
+      <input type="time" id="m-tob">
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label>Longitude</label>
+      <input type="number" id="m-lon" step="0.01" min="-180" max="180" placeholder="e.g. 151.2">
+      <div class="hint">East +, West −</div>
+    </div>
+    <div class="field">
+      <label>UTC Offset</label>
+      <input type="number" id="m-utc" step="0.5" min="-12" max="14" placeholder="e.g. 10">
+    </div>
+  </div>
+  <div class="journey-mini" id="m-mini">
+    Journey: <span class="jval" id="m-jval">—</span> yrs &nbsp;·&nbsp;
+    House <span class="jval" id="m-house">—</span> &nbsp;·&nbsp;
+    <span class="jval" id="m-ws">—</span>
+  </div>
+</div>
+
+<div class="error" id="err">Please fill all fields for both people.</div>
+<button onclick="calculate()">Read the Spark</button>
+
+<!-- RESULT -->
+<div class="spark-result" id="result">
+
+  <div class="spark-box" id="spark-box">
+    <div class="spark-title" id="spark-title">—</div>
+    <div class="spark-sub" id="spark-sub">—</div>
+    <div class="spark-detail" id="spark-gap-line">—</div>
+    <div class="spark-detail" id="spark-dom-line">—</div>
+  </div>
+
+  <div class="wheel-wrap">
+    <canvas id="wheel" width="360" height="360"></canvas>
+  </div>
+
+  <div class="debug" id="debug"></div>
+</div>
+
+<script>
+const SIGNS = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo',
+               'Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const GLYPHS = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
+
+function julianDay(year, month, day, hourUT) {
+  if (month <= 2) { year -= 1; month += 12; }
+  const A = Math.floor(year / 100);
+  const B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (year + 4716)) +
+         Math.floor(30.6001 * (month + 1)) +
+         day + hourUT / 24 + B - 1524.5;
+}
+
+function gst(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  let t = 280.46061837 + 360.98564736629 * (jd - 2451545.0)
+        + 0.000387933 * T * T - (T * T * T) / 38710000;
+  return ((t % 360) + 360) % 360;
+}
+
+function lst(jd, lon) {
+  return ((gst(jd) + lon) % 360 + 360) % 360;
+}
+
+function obliquity(jd) {
+  const T = (jd - 2451545.0) / 36525.0;
+  return 23.439291111 - 0.013004167 * T - 0.000000164 * T * T + 0.000000504 * T * T * T;
+}
+
+function ramcToMC(ramc, obl) {
+  const r = ramc * Math.PI / 180;
+  const o = obl * Math.PI / 180;
+  let mc = Math.atan2(Math.sin(r), Math.cos(r) * Math.cos(o)) * 180 / Math.PI;
+  return ((mc % 360) + 360) % 360;
+}
+
+function getChart(dob, tob, lon, utcOff) {
+  const [year, month, day] = dob.split('-').map(Number);
+  const [hour, minute] = tob.split(':').map(Number);
+  let utH = (hour + minute / 60) - utcOff;
+  let d = day;
+  if (utH < 0) { utH += 24; d -= 1; }
+  if (utH >= 24) { utH -= 24; d += 1; }
+  const jd = julianDay(year, month, d, utH);
+  const L = lst(jd, lon);
+  const obl = obliquity(jd);
+  const mc = ramcToMC(L, obl);
+  const wsDeg = ((mc % 360) + 360) % 360;
+  const houseIdx = Math.floor(wsDeg / 30);
+  const degInHouse = wsDeg - houseIdx * 30;
+  const journey = houseIdx * 7 + (degInHouse / 30) * 7;
+  return { jd, L, obl, mc, wsDeg, houseIdx, degInHouse, journey };
+}
+
+function val(id) { return document.getElementById(id).value; }
+function flt(id) { return parseFloat(document.getElementById(id).value); }
+
+function calculate() {
+  document.getElementById('err').classList.remove('visible');
+
+  const fDob = val('f-dob'), fTob = val('f-tob'), fLon = flt('f-lon'), fUtc = flt('f-utc');
+  const mDob = val('m-dob'), mTob = val('m-tob'), mLon = flt('m-lon'), mUtc = flt('m-utc');
+
+  if (!fDob || !fTob || isNaN(fLon) || isNaN(fUtc) ||
+      !mDob || !mTob || isNaN(mLon) || isNaN(mUtc)) {
+    document.getElementById('err').classList.add('visible');
+    return;
+  }
+
+  const F = getChart(fDob, fTob, fLon, fUtc);
+  const M = getChart(mDob, mTob, mLon, mUtc);
+
+  // Show journey minis
+  const showMini = (pfx, C) => {
+    document.getElementById(`${pfx}-jval`).textContent = C.journey.toFixed(2);
+    document.getElementById(`${pfx}-house`).textContent = C.houseIdx + 1;
+    document.getElementById(`${pfx}-ws`).textContent = `${C.degInHouse.toFixed(1)}° ${SIGNS[C.houseIdx]}`;
+    document.getElementById(`${pfx}-mini`).classList.add('visible');
+  };
+  showMini('f', F);
+  showMini('m', M);
+
+  // Spark gap — gap between M and F world sign degrees
+  // Expected: M ahead of F by 30° (7 years)
+  // Gap = M.wsDeg - F.wsDeg, normalised to -180..180
+  let rawGap = M.wsDeg - F.wsDeg;
+  // Normalise to -180..180
+  while (rawGap > 180) rawGap -= 360;
+  while (rawGap < -180) rawGap += 360;
+
+  // Deviation from expected 30°
+  const deviation = rawGap - 30;
+  const absDeviation = Math.abs(deviation);
+
+  // Spark strength
+  let strength = 'none';
+  if (absDeviation <= 2) strength = 'strong';
+  else if (absDeviation <= 5) strength = 'light';
+
+  // Dominance: deviation < 0 means F is closer than expected → she dominates
+  //            deviation > 0 means F is further than expected → he dominates
+  let dominant = null;
+  if (strength !== 'none') {
+    dominant = deviation < 0 ? 'feminine' : deviation > 0 ? 'masculine' : 'balanced';
+  }
+
+  // Build spark box
+  const box = document.getElementById('spark-box');
+  const title = document.getElementById('spark-title');
+  const sub = document.getElementById('spark-sub');
+  const gapLine = document.getElementById('spark-gap-line');
+  const domLine = document.getElementById('spark-dom-line');
+
+  box.className = 'spark-box ' + strength;
+
+  if (strength === 'none') {
+    title.textContent = 'No Spark';
+    sub.textContent = 'Gap outside 5° orb';
+    gapLine.innerHTML = `Gap from par: <span class="hi">${deviation > 0 ? '+' : ''}${deviation.toFixed(2)}°</span>`;
+    domLine.textContent = '';
+  } else if (strength === 'light') {
+    title.textContent = '◦ Light Bond';
+    sub.textContent = `${absDeviation.toFixed(2)}° from par · within 5° orb`;
+    gapLine.innerHTML = `M at <span class="masc">${M.journey.toFixed(2)} yrs</span> · F at <span class="fem">${F.journey.toFixed(2)} yrs</span>`;
+    domLine.innerHTML = dominant === 'feminine'
+      ? `<span class="fem">She leads</span> — closer than expected`
+      : dominant === 'masculine'
+      ? `<span class="masc">He leads</span> — further than expected`
+      : `Balanced`;
+  } else {
+    title.textContent = '● Strong Bond';
+    sub.textContent = `${absDeviation.toFixed(2)}° from par · within 2° orb`;
+    gapLine.innerHTML = `M at <span class="masc">${M.journey.toFixed(2)} yrs</span> · F at <span class="fem">${F.journey.toFixed(2)} yrs</span>`;
+    domLine.innerHTML = dominant === 'feminine'
+      ? `<span class="fem">She leads</span> — closer than expected`
+      : dominant === 'masculine'
+      ? `<span class="masc">He leads</span> — further than expected`
+      : `Balanced`;
+  }
+
+  // Debug
+  document.getElementById('debug').innerHTML = `
+    <div>F world sign &nbsp;<span class="dval">${F.wsDeg.toFixed(3)}° (${F.degInHouse.toFixed(2)}° ${SIGNS[F.houseIdx]})</span></div>
+    <div>M world sign &nbsp;<span class="dval">${M.wsDeg.toFixed(3)}° (${M.degInHouse.toFixed(2)}° ${SIGNS[M.houseIdx]})</span></div>
+    <div>Raw gap (M−F) &nbsp;<span class="dval">${rawGap.toFixed(3)}°</span></div>
+    <div>Par &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="dval">30°</span></div>
+    <div>Deviation &nbsp;&nbsp;&nbsp;<span class="dval">${deviation.toFixed(3)}°</span></div>
+    <div>Strength &nbsp;&nbsp;&nbsp;&nbsp;<span class="dval">${strength}</span></div>
+    <div>Dominant &nbsp;&nbsp;&nbsp;&nbsp;<span class="dval">${dominant || '—'}</span></div>
+  `;
+
+  drawWheel(F, M, strength);
+  document.getElementById('result').classList.add('visible');
+}
+
+function drawWheel(F, M, strength) {
+  const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  const cx = 180, cy = 180, R = 155, rInner = 95;
+
+  ctx.clearRect(0, 0, 360, 360);
+
+  // Background
+  ctx.fillStyle = '#0e0e18';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R + 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  const startAngle = Math.PI;
+  const houseAngle = Math.PI / 6;
+
+  // Draw segments
+  for (let i = 0; i < 12; i++) {
+    const a1 = startAngle - i * houseAngle;
+    const a2 = startAngle - (i + 1) * houseAngle;
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, a1, a2, true);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.02)';
+    ctx.fill();
+    ctx.strokeStyle = '#2a2a3a';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    const midAngle = a1 - houseAngle / 2;
+    const gR = (R + rInner) / 2;
+    ctx.fillStyle = '#3a3a5a';
+    ctx.font = '13px Georgia';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(GLYPHS[i], cx + gR * Math.cos(midAngle), cy + gR * Math.sin(midAngle));
+
+    const nR = rInner - 14;
+    ctx.fillStyle = '#2a2a4a';
+    ctx.font = '9px Georgia';
+    ctx.fillText(i + 1, cx + nR * Math.cos(midAngle), cy + nR * Math.sin(midAngle));
+  }
+
+  ctx.beginPath(); ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
+  ctx.strokeStyle = '#2a2a3a'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.strokeStyle = '#3a3a4a'; ctx.lineWidth = 1; ctx.stroke();
+
+  // Draw marker for a person
+  function drawMarker(wsDeg, color, symbol, inner, outer) {
+    const angle = startAngle - (wsDeg / 360) * 2 * Math.PI;
+    const x1 = cx + inner * Math.cos(angle);
+    const y1 = cy + inner * Math.sin(angle);
+    const x2 = cx + outer * Math.cos(angle);
+    const y2 = cy + outer * Math.sin(angle);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+    const dr = (inner + outer) / 2;
+    ctx.beginPath(); ctx.arc(cx + dr * Math.cos(angle), cy + dr * Math.sin(angle), 5, 0, Math.PI * 2);
+    ctx.fillStyle = color; ctx.fill();
+    // Label
+    ctx.fillStyle = color;
+    ctx.font = 'bold 10px Georgia';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const lr = outer + 10;
+    ctx.fillText(symbol, cx + lr * Math.cos(angle), cy + lr * Math.sin(angle));
+  }
+
+  drawMarker(F.wsDeg, '#c87a9c', '♀', rInner, R);
+  drawMarker(M.wsDeg, '#7aafc8', '♂', rInner, R);
+
+  // Draw arc between them if spark fires
+  if (strength !== 'none') {
+    const fa = startAngle - (F.wsDeg / 360) * 2 * Math.PI;
+    const ma = startAngle - (M.wsDeg / 360) * 2 * Math.PI;
+    const arcR = rInner - 20;
+    const sparkColor = strength === 'strong' ? '#c8a96e' : '#7a9cbf';
+    ctx.beginPath();
+    // Draw arc between the two markers at inner radius
+    // Determine shorter arc direction
+    let fDeg = F.wsDeg, mDeg = M.wsDeg;
+    let diff = mDeg - fDeg;
+    while (diff > 180) diff -= 360;
+    while (diff < -180) diff += 360;
+    const ccw = diff > 0; // if M is ahead of F going anticlockwise
+    ctx.beginPath();
+    ctx.arc(cx, cy, arcR, fa, ma, ccw);
+    ctx.strokeStyle = sparkColor;
+    ctx.lineWidth = strength === 'strong' ? 2 : 1;
+    ctx.setLineDash(strength === 'strong' ? [] : [4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Centre
+  ctx.fillStyle = '#6a6a7a'; ctx.font = '9px Georgia';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('SPARK', cx, cy - 8);
+  const sparkColor = strength === 'strong' ? '#c8a96e' : strength === 'light' ? '#7a9cbf' : '#3a3a4a';
+  ctx.fillStyle = sparkColor;
+  ctx.font = 'bold 12px Georgia';
+  ctx.fillText(strength === 'none' ? '—' : strength === 'strong' ? '●' : '◦', cx, cy + 8);
+}
+</script>
+</body>
+</html>

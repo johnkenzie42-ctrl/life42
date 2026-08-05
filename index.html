@@ -123,6 +123,54 @@
     .origin-prose p:last-child { margin-bottom: 0; }
     .origin-prose strong { color: var(--ink); font-weight: 400; }
 
+    /* ── PERSPECTIVE SECTION ── */
+    .perspective-section {
+      position: relative; z-index: 1;
+      max-width: 660px; margin: 0 auto;
+      padding: 5rem 2rem 6rem;
+      text-align: center;
+    }
+    .perspective-eyebrow {
+      font-size: 0.63rem; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 2.5rem;
+    }
+    .perspective-prose p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.05rem, 2vw, 1.2rem);
+      font-weight: 300; line-height: 2;
+      color: var(--ink); margin-bottom: 1.4rem;
+    }
+    .perspective-prose p.muted {
+      color: var(--muted);
+    }
+    .perspective-prose p.emphasis {
+      font-style: italic; color: var(--ink); font-size: clamp(1.1rem, 2.2vw, 1.3rem);
+    }
+    .perspective-divider {
+      width: 1px; height: 48px; background: var(--border);
+      margin: 2.5rem auto;
+    }
+    .btn-download {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      padding: 0.9rem 2.4rem;
+      font-size: 0.75rem; letter-spacing: 0.18em;
+      text-transform: uppercase; text-decoration: none;
+      border: 1px solid var(--border); color: var(--muted);
+      transition: all 0.25s;
+    }
+    .btn-download:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-download-note {
+      display: block; margin-top: 0.9rem;
+      font-size: 0.68rem; letter-spacing: 0.1em; color: var(--muted);
+    }
+    .book-preview {
+      display: flex; flex-direction: column; align-items: center; gap: 0;
+    }
+    .book-cover {
+      width: 220px; border-radius: 4px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+    }
+
     /* ── FOUNDING STATEMENTS ── */
     .founding {
       position: relative; z-index: 1;
@@ -286,12 +334,15 @@
 
 <!-- NAV -->
 <nav>
-  <a href="index.html" class="nav-logo">ClarityMap</a>
+  <a class='nav-logo' href='/'>ClarityMap</a>
   <ul class="nav-links">
-    <li><a href="zodiac.html">The Model</a></li>
-    <li><a href="how-it-works.html">How It Works</a></li>
-    <li><a href="observations.html">Observations</a></li>
-    <li><a href="about.html">The Traveller</a></li>
+    <li><a href='/zodiac'>The Model</a></li>
+    <li><a href='/how-it-works'>How It Works</a></li>
+    <li><a href='/observations'>Observations</a></li>
+    <li><a href='/about'>The Traveller</a></li>
+    <li><a href='/journey'>Journey</a></li>
+    <li><a href='/journeyspark'>Spark</a></li>
+    <li><a href='/chart'>The Chart</a></li>
   </ul>
 </nav>
 
@@ -303,7 +354,7 @@
   <p class="hero-description">A geometric model of the human journey — derived from first principles, verified across sixty-three countries, thirty years, and every domain it has been applied to. The structure was always there. This is the map.</p>
   <div class="hero-cta-group">
     <a href="#reading" class="btn btn-primary">Get Your Reading</a>
-    <a href="zodiac.html" class="btn btn-outline">Explore the Model</a>
+    <a class='btn btn-outline' href='/zodiac'>Explore the Model</a>
   </div>
   <div class="scroll-hint">Scroll</div>
 </section>
@@ -316,6 +367,34 @@
     <p>In 1979 Douglas Adams published <em>The Hitchhiker's Guide to the Galaxy</em>. In it, a vast supercomputer spends seven and a half million years calculating the answer to the ultimate question of life, the universe, and everything. The answer is 42.</p>
     <p>Adams intended it as a joke. The point was that we didn't know the question. But the number lodged. And for at least one mechanical engineer reading that paperback, it became a serious proposition. Not the joke — the question underneath the joke. <strong>What actually is the answer? Is there a structure to life, the universe, and everything that could be found, mapped, and verified?</strong></p>
     <p>That question is where ClarityMap begins.</p>
+  </div>
+</section>
+
+<!-- PERSPECTIVE -->
+<section class="perspective-section">
+  <p class="perspective-eyebrow">A map of position</p>
+  <div class="perspective-prose">
+    <p>Each person observes life from a different position.</p>
+    <p class="muted">Imagine a single object placed at the centre.<br/>
+    Every person stands somewhere around it.<br/>
+    From that position, they look toward it and describe what they see.</p>
+    <p class="muted">Someone close to the object sees detail. Surface, texture, complexity.<br/>
+    Someone further away sees the whole shape. Clear, but without detail.<br/>
+    Someone above sees structure. Someone to the side sees form.<br/>
+    Each view is valid. None of them are complete.</p>
+    <p class="emphasis">The differences between people do not come from seeing different things.<br/>They come from seeing the same thing from different positions.</p>
+    <p class="muted">Conflict arises when perspective is mistaken for truth.<br/>
+    One view is defended as correct. Another is rejected as wrong.<br/>
+    But both are partial.</p>
+    <p class="muted">That is what the chart shows.</p>
+    <p>No single view is complete. But every view is real.<br/>
+    This is a map of where you stand. Not what you do.</p>
+  </div>
+  <div class="perspective-divider"></div>
+  <div class="book-preview">
+    <img src="cover.png" alt="Aletheia — A Fresh Perspective on Life, the Universe and Everything" class="book-cover"/>
+    <a href="aletheia.pdf" download class="btn btn-primary" style="margin-top:1.6rem;display:inline-block;">↓ &nbsp;Download the Book</a>
+    <span class="btn-download-note">Free PDF · no sign-up required</span>
   </div>
 </section>
 
@@ -378,7 +457,7 @@
       <span class="price-amount">Free</span>
       <span class="price-note">yours to keep · no account required</span>
     </div>
-    <a href="reading.html" class="btn btn-primary">Begin Your Reading</a>
+    <a class='btn btn-primary' href='/reading'>Begin Your Reading</a>
     <p class="reading-privacy">Your reading is computed privately and never stored. <strong>No record of your data is kept anywhere.</strong> The reading arrives, and that is the end of it — between you and what you are looking at.</p>
   </div>
 </section>
@@ -400,7 +479,7 @@
   <h2 class="explore-title">Explore the Project</h2>
   <div class="explore-grid">
 
-    <a class="explore-card" href="zodiac.html">
+    <a class='explore-card' href='/zodiac'>
       <span class="card-icon">✦</span>
       <p class="card-tag">The Model</p>
       <h3 class="card-title">The Zodiac</h3>
@@ -408,7 +487,7 @@
       <span class="card-link">Explore →</span>
     </a>
 
-    <a class="explore-card" href="perspective.html">
+    <a class='explore-card' href='/perspective'>
       <span class="card-icon">◎</span>
       <p class="card-tag">Foundation</p>
       <h3 class="card-title">Perspective</h3>
@@ -416,7 +495,7 @@
       <span class="card-link">Read →</span>
     </a>
 
-    <a class="explore-card" href="observations.html">
+    <a class='explore-card' href='/observations'>
       <span class="card-icon">◈</span>
       <p class="card-tag">Verification</p>
       <h3 class="card-title">Observations</h3>
@@ -424,7 +503,7 @@
       <span class="card-link">Read →</span>
     </a>
 
-    <a class="explore-card" href="about.html">
+    <a class='explore-card' href='/about'>
       <span class="card-icon">⊛</span>
       <p class="card-tag">The Source</p>
       <h3 class="card-title">The Traveller</h3>
@@ -432,7 +511,7 @@
       <span class="card-link">Read →</span>
     </a>
 
-    <a class="explore-card" href="how-it-works.html">
+    <a class='explore-card' href='/how-it-works'>
       <span class="card-icon">◱</span>
       <p class="card-tag">The Reading</p>
       <h3 class="card-title">How It Works</h3>
@@ -446,7 +525,7 @@
 <!-- FOOTER -->
 <footer>
   <p>© 2026 ClarityMap</p>
-  <p>Readings free · <a href="https://www.habitatforhumanity.org.au/donate" target="_blank">Donate to Habitat for Humanity Australia</a> · <a href="about.html">The Traveller</a></p>
+  <p>Readings free · <a href="https://www.habitatforhumanity.org.au/donate" target="_blank">Donate to Habitat for Humanity Australia</a> · <a href='/about'>The Traveller</a></p>
 </footer>
 
 <!-- Background geometry -->

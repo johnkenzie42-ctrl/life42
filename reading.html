@@ -352,11 +352,13 @@
 <body>
 
 <nav>
-  <a class="nav-logo" href="index.html">CLARITYMAP</a>
+  <a class='nav-logo' href='/'>CLARITYMAP</a>
   <ul class="nav-links">
-    <li><a href="zodiac.html">The Model</a></li>
-    <li><a href="observations.html">Observations</a></li>
-    <li><a href="about.html">The Traveller</a></li>
+    <li><a href='/zodiac'>The Model</a></li>
+    <li><a href='/observations'>Observations</a></li>
+    <li><a href='/about'>The Traveller</a></li>
+    <li><a href='/journey'>Journey</a></li>
+    <li><a href='/journeyspark'>Spark</a></li>
   </ul>
 </nav>
 
@@ -481,20 +483,16 @@
     <div class="step-label">Step 3</div>
     <h2>Receive Your Reading</h2>
 
-    <div class="payment-box">
-      <h3>Your ClarityMap Reading</h3>
-      <div class="price" style="font-size:2rem;letter-spacing:0.06em;">Free</div>
-      <p>
-        A complete reading of your world sign, identity, personal architecture,
-        elevation, and developmental arc. Computed privately from your birth geometry.
-        Delivered immediately. Never stored.
-      </p>
-      <button class="pay-btn" id="pay-btn" onclick="handleRead()">
-        Get My Reading
-      </button>
-      <div class="charity-note">
-        If this reading is useful to you, consider <a href="https://www.habitatforhumanity.org.au/donate" target="_blank" rel="noopener">donating to Habitat for Humanity Australia</a>.
-      </div>
+    <p style="font-size:0.9rem;color:var(--muted);line-height:1.7;margin-bottom:2rem;">
+      A complete reading of your world sign, identity, personal architecture,
+      elevation, and developmental arc. Computed privately from your birth geometry.
+      Delivered immediately. Never stored.
+    </p>
+    <button class="pay-btn" id="pay-btn" onclick="handleRead()">
+      Get My Reading
+    </button>
+    <div class="charity-note" style="margin-top:1.2rem;font-size:0.75rem;color:var(--muted);">
+      If this reading is useful to you, consider <a href="https://www.habitatforhumanity.org.au/donate" target="_blank" rel="noopener" style="color:var(--gold);">donating to Habitat for Humanity Australia</a>.
     </div>
   </div>
 
