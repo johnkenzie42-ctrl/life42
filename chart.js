@@ -37,7 +37,8 @@ async function loadAll() {
   for (const [n, img] of imgEntries) images[n] = img;
   images.worldmap = await loadImage("world_map.jpg");
 
-  const ephBuf = await fetch("chart-engine/EPH.bin").then(r => r.arrayBuffer());
+  const EPH_URL = "https://raw.githubusercontent.com/johnkenzie42-ctrl/life42/main/chart-engine/EPH.bin";
+  const ephBuf = await fetch(EPH_URL).then(r => r.arrayBuffer());
 
   eph = new Ephemeris(ephBuf);
   houseSystem = new HouseSystem();
